@@ -1017,6 +1017,8 @@ export class AddPrqPopup {
         prqNo: formData.groupCode || '',
         consignorContactno:formData.consignorContactNo,
         consigneeContactno:formData.consigneeContactNo,
+        payBas:formData.payBase || '',
+        contractId:formData.contractID
       };
 
       this.prqService.submitPRQ(payload).subscribe({
