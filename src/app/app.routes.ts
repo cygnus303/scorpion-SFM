@@ -29,6 +29,10 @@ import { SurveySubmittedGuard } from './shared/guards/survey-submitted.guard';
 import { SurveyDone } from './components/csat-layout/survey-done/survey-done';
 import { AppointmentDelivery } from './components/appointment-delivery/appointment-delivery';
 import { MyCustomerList } from './components/my-customer-list/my-customer-list';
+import { CsdDashboard } from './components/csd-dashboard/csd-dashboard';
+import { EddRiskTracker } from './components/edd-risk-tracker/edd-risk-tracker';
+import { ServiceDesk } from './components/service-desk/service-desk';
+import { AlertNotification } from './components/alert-notification/alert-notification';
 
 export const routes: Routes = [
   { path: 'login', component: Login },
@@ -75,6 +79,10 @@ export const routes: Routes = [
   { path: 'training', component: TrainingHub, canActivate: [authGuard] },
   { path: 'payment', component: PaymentList, canActivate: [authGuard] },
   { path: 'meeting-MOM', component: MeetingMomList, canActivate: [authGuard] },
+  { path: 'csd-dashboard', component: CsdDashboard, canActivate: [authGuard] },
+  { path: 'edd-risk-tracker', component: EddRiskTracker, canActivate: [authGuard] },
+  { path: 'service-desk', component: ServiceDesk, canActivate: [authGuard] },
+  { path: 'alert-notification', component: AlertNotification, canActivate: [authGuard] },
   { path: '', redirectTo: '/login', pathMatch: 'full' },
   { path: '**', redirectTo: '/login' }
 ];

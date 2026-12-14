@@ -96,10 +96,23 @@
       <div class="nav-icon">📅</div><span class="nav-text">My Calendar</span>
     </div>
 
-    <!-- <div class="sb-sec">Learning</div>
-    <div class="nav-item" [routerLink]="['/training']" routerLinkActive="active" (click)="onMenuClick('training')">
-      <div class="nav-icon">🎓</div><span class="nav-text">Training Hub</span>
-    </div> -->
+    <div class="sb-sec">Customer Service Desk</div>
+    <div class="nav-item" [routerLink]="['/csd-dashboard']" routerLinkActive="active"
+      (click)="onMenuClick('csd-dashboard')" data-title="My Dashboard">
+      <div class="nav-icon"><i class="ri-dashboard-line" style="font-size: 1.15em;"></i></div><span class="nav-text">My Dashboard</span>
+    </div>
+    <div class="nav-item" [routerLink]="['/service-desk']" routerLinkActive="active"
+      (click)="onMenuClick('service-desk')" data-title="Service Desk">
+      <div class="nav-icon"><i class="ri-customer-service-2-line" style="font-size: 1.15em;"></i></div><span class="nav-text">Service Desk</span>
+    </div>
+    <div class="nav-item" [routerLink]="['/edd-risk-tracker']" routerLinkActive="active"
+      (click)="onMenuClick('edd-risk-tracker')" data-title="EDD Risk Tracker">
+      <div class="nav-icon"><i class="ri-map-pin-line" style="font-size: 1.15em;"></i></div><span class="nav-text">EDD Risk Tracker</span>
+    </div>
+    <div class="nav-item" [routerLink]="['/alert-notification']" routerLinkActive="active"
+      (click)="onMenuClick('alert-notification')" data-title="Alert & Notification">
+      <div class="nav-icon"><i class="ri-notification-3-line" style="font-size: 1.15em;"></i></div><span class="nav-text">Alert & Notification</span>
+    </div>
   </div>
   <div class="sb-footer">
     <div class="sb-footer-name">Scorpion Express Pvt Ltd</div>

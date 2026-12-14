@@ -79,6 +79,18 @@ export class HeaderService {
       case 'my-customer':
         title = 'My Customer';
         break;
+      case 'csd-dashboard':
+        title = 'My Dashboard';
+        break;
+      case 'edd-risk-tracker':
+        title = 'EDD Risk Tracker';
+        break;
+      case 'service-desk':
+        title = 'Service Desk';
+        break;
+      case 'alert-notification':
+        title = 'Alert & Notification';
+        break;
       default:
         title = 'Dashboard';
     }

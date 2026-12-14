@@ -1,0 +1,126 @@
+<div class="page active fade-in csd-dashboard">
+  <!-- Top 6 Summary Cards in 1 Line -->
+  <div class="csd-grid-6">
+    <div class="csd-stat-card compact" *ngFor="let card of topSummaryCards" [ngClass]="'theme-' + card.theme">
+      <div class="csd-icon-box sm">
+        <span *ngIf="card.isRupee" class="rupee-symbol">₹</span>
+        <i *ngIf="!card.isRupee" [class]="card.icon"></i>
+      </div>
+      <div class="csd-card-body">
+        <div class="csd-card-value">{{ card.value }}</div>
+        <div class="csd-card-title" [title]="card.title">{{ card.title }}</div>
+        <div class="csd-card-sub" [title]="card.subtitle">{{ card.subtitle }}</div>
+      </div>
+      <i class="ri-arrow-right-s-line csd-chevron"></i>
+    </div>
+  </div>
+
+  <!-- Service Operations Row -->
+  <div class="csd-grid-3 csd-ops-grid">
+    <div class="csd-breakdown-card" *ngFor="let group of serviceBreakdownCards" [ngClass]="'theme-' + group.theme">
+      <div class="csd-breakdown-head">
+        <div class="csd-icon-box sm">
+          <i [class]="group.icon"></i>
+        </div>
+        <div class="csd-card-title">{{ group.title }}</div>
+      </div>
+      <div class="csd-mini-grid">
+        <div class="csd-mini-box" *ngFor="let item of group.items">
+          <div class="csd-mini-count">{{ item.count }}</div>
+          <div class="csd-mini-label">{{ item.label }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="csd-stat-card" [ngClass]="'theme-' + meetingsCard.theme">
+      <div class="csd-icon-box">
+        <i [class]="meetingsCard.icon"></i>
+      </div>
+      <div class="csd-card-body">
+        <div class="csd-card-value">{{ meetingsCard.value }}</div>
+        <div class="csd-card-title">{{ meetingsCard.title }}</div>
+        <div class="csd-card-sub">{{ meetingsCard.subtitle }}</div>
+      </div>
+      <i class="ri-arrow-right-s-line csd-chevron"></i>
+    </div>
+  </div>
+
+  <!-- Customer Communication Row -->
+  <div class="csd-grid-4">
+    <div class="csd-stat-card" *ngFor="let card of communicationCards" [ngClass]="'theme-' + card.theme">
+      <div class="csd-icon-box">
+        <i [class]="card.icon"></i>
+      </div>
+      <div class="csd-card-body">
+        <div class="csd-card-value">{{ card.value }}</div>
+        <div class="csd-card-title">{{ card.title }}</div>
+        <div class="csd-card-sub">{{ card.subtitle }}</div>
+      </div>
+      <i class="ri-arrow-right-s-line csd-chevron"></i>
+    </div>
+  </div>
+
+  <!-- Customer-wise SLA Performance Table -->
+  <div class="csd-sla-card">
+    <div class="csd-sla-header">
+      <div>
+        <div class="csd-sla-eyebrow">CUSTOMER-WISE DETAIL</div>
+        <h5 class="csd-sla-title">Customer-wise SLA Performance</h5>
+      </div>
+    </div>
+
+    <div class="csd-sla-subbar">
+      <div>
+        <div class="csd-sla-period-title">SLA review period</div>
+        <div class="csd-sla-period-sub">Actual performance follows the selected activity period: 01 Dec 2026 to 04 Dec 2026.</div>
+      </div>
+      <button type="button" class="csd-sla-target-btn">
+        <i class="ri-equalizer-line"></i> Manage SLA Targets
+      </button>
+    </div>
+
+    <div class="csd-sla-table-wrap">
+      <table class="csd-sla-table">
+        <thead>
+          <tr>
+            <th>CUSTOMER NAME</th>
+            <th>ON TIME / EARLY</th>
+            <th>LATE</th>
+            <th>ACTUAL SLA</th>
+            <th>TARGET SLA</th>
+            <th>ACHIEVEMENT</th>
+            <th>ACTUAL VS TARGET</th>
+            <th>REVIEW</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of slaPerformanceList">
+            <td class="col-customer">{{ row.customerName }}</td>
+            <td>{{ row.onTimeEarly }}</td>
+            <td>{{ row.late }}</td>
+            <td class="col-actual">{{ row.actualSla }}</td>
+            <td>{{ row.targetSla }}</td>
+            <td>{{ row.achievement }}</td>
+            <td>
+              <span
+                class="sla-pill"
+                [class.sla-pill-achieved]="row.status === 'achieved'"
+                [class.sla-pill-missed]="row.status === 'missed'"
+                [class.sla-pill-na]="row.status === 'na'">
+                {{ row.actualVsTarget }}
+              </span>
+            </td>
+            <td>
+              <span
+                class="sla-review"
+                [class.sla-review-achieved]="row.status === 'achieved'"
+                [class.sla-review-missed]="row.status === 'missed'">
+                {{ row.review }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

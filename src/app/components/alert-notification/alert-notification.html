@@ -1,0 +1,171 @@
+<div class="page active fade-in alert-page">
+  <!-- Top 2-Column Row -->
+  <div class="alert-top-grid">
+    <!-- Left Card: Create Message -->
+    <div class="alert-card create-card">
+      <div class="alert-card-head">
+        <div>
+          <div class="alert-eyebrow">CREATE MESSAGE</div>
+          <h5 class="alert-title">Send an Alert or Notification</h5>
+        </div>
+        <span class="priority-badge" [class.is-standard]="messageType === 'Notification'">
+          <i [class]="messageType === 'Alert' ? 'ri-shield-line' : 'ri-notification-3-line'"></i>
+          {{ messageType === 'Alert' ? 'Urgent priority' : 'Standard priority' }}
+        </span>
+      </div>
+
+      <div class="alert-form-body">
+        <div class="form-field">
+          <label class="field-label">Waybill / AWB Number</label>
+          <input
+            type="text"
+            class="field-input"
+            [(ngModel)]="waybillNumber"
+            placeholder="e.g. WB000001" />
+        </div>
+
+        <div class="form-field">
+          <label class="field-label">Message Type</label>
+          <select class="field-input field-select" [(ngModel)]="messageType">
+            <option value="Alert">Alert · Urgent action required</option>
+            <option value="Notification">Notification · General update</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label class="field-label">Mandatory Remarks</label>
+          <textarea
+            class="field-input field-textarea"
+            rows="4"
+            [(ngModel)]="remarks"
+            placeholder="Describe the action or information required..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="button"
+            class="btn-route-msg"
+            [disabled]="!waybillNumber.trim() || !remarks.trim()"
+            (click)="routeMessage()">
+            <i class="ri-send-plane-line"></i> Route Message
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Card: Inbox & Conversations -->
+    <div class="alert-card inbox-card">
+      <div class="alert-card-head">
+        <div>
+          <div class="alert-eyebrow">YOUR PROFILE SECTION</div>
+          <h5 class="alert-title">Inbox &amp; Conversations</h5>
+        </div>
+        <div class="inbox-head-actions">
+          <span class="unread-pill">{{ unreadCount }} unread</span>
+          <button type="button" class="btn-icon-refresh" (click)="refreshInbox()" title="Refresh">
+            <i class="ri-refresh-line"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="inbox-search-wrap">
+        <div class="search-input-box">
+          <i class="ri-search-line"></i>
+          <input
+            type="text"
+            [(ngModel)]="searchTerm"
+            placeholder="Search AWB, customer, type, status..." />
+        </div>
+      </div>
+
+      <div class="inbox-list">
+        <div
+          class="inbox-item"
+          *ngFor="let conv of filteredConversations"
+          [class.is-active]="selectedConversation?.id === conv.id"
+          (click)="selectConversation(conv)">
+          <div class="inbox-item-icon" [class.is-notif]="conv.messageType === 'Notification'">
+            <i [class]="conv.messageType === 'Alert' ? 'ri-shield-line' : 'ri-notification-3-line'"></i>
+          </div>
+          <div class="inbox-item-meta">
+            <div class="inbox-awb">{{ conv.awbNo }}</div>
+            <div class="inbox-customer">{{ conv.customerName }}</div>
+            <div class="inbox-time">{{ conv.timestamp }}</div>
+          </div>
+          <span
+            class="status-pill"
+            [class.status-open]="conv.status === 'Open'"
+            [class.status-replied]="conv.status === 'Replied'"
+            [class.status-closed]="conv.status === 'Closed'">
+            {{ conv.status }}
+          </span>
+        </div>
+
+        <div *ngIf="filteredConversations.length === 0" class="inbox-empty">
+          No conversations found.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Card: AWB Conversation -->
+  <div class="alert-card conversation-card" *ngIf="selectedConversation">
+    <div class="alert-card-head">
+      <div>
+        <div class="alert-eyebrow">AWB CONVERSATION</div>
+        <h5 class="alert-title">{{ selectedConversation.awbNo }}</h5>
+        <div class="conv-subtitle">
+          {{ selectedConversation.customerName }} · {{ selectedConversation.typeLabel }}
+        </div>
+      </div>
+      <div class="conv-head-actions">
+        <span
+          class="status-pill"
+          [class.status-open]="selectedConversation.status === 'Open'"
+          [class.status-replied]="selectedConversation.status === 'Replied'"
+          [class.status-closed]="selectedConversation.status === 'Closed'">
+          {{ selectedConversation.status }}
+        </span>
+        <button type="button" class="btn-close-conv" (click)="closeConversation()">
+          <i class="ri-close-line"></i> Close
+        </button>
+      </div>
+    </div>
+
+    <div class="conv-visibility-bar">
+      <i class="ri-user-line"></i>
+      Visible to concerned CS users, reporting officers, and the sender.
+    </div>
+
+    <div class="conv-thread-area">
+      <div class="conv-message-card" *ngFor="let msg of selectedConversation.messages">
+        <div class="msg-meta">
+          <span class="msg-sender">{{ msg.sender }}</span>
+          <span class="msg-info">{{ msg.role }} · {{ msg.timestamp }}</span>
+        </div>
+        <div class="msg-body">{{ msg.text }}</div>
+      </div>
+    </div>
+
+    <div class="conv-reply-box">
+      <textarea
+        class="reply-textarea"
+        rows="2"
+        [(ngModel)]="replyText"
+        placeholder="Reply to this AWB conversation..."></textarea>
+      <button
+        type="button"
+        class="btn-send-reply"
+        [disabled]="!replyText.trim()"
+        (click)="sendReply()">
+        <i class="ri-chat-1-line"></i>
+        <span>Send<br />Reply</span>
+      </button>
+    </div>
+
+    <div class="conv-footnote">
+      <i class="ri-time-line"></i>
+      This Alert remains Open until the assignee replies.
+    </div>
+  </div>
+</div>

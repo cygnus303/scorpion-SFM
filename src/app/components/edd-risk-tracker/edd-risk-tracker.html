@@ -1,0 +1,107 @@
+<div class="page active fade-in edd-risk-page">
+  <!-- All 7 Risk Cards in 1 Line -->
+  <div class="edd-cards-row">
+    <div
+      class="edd-stat-card"
+      *ngFor="let card of riskCards"
+      [ngClass]="['theme-' + card.theme, selectedBracket === card.key ? 'is-selected' : '']"
+      (click)="toggleBracket(card.key)">
+      <div class="edd-icon-box">
+        <i [class]="card.icon"></i>
+      </div>
+      <div class="edd-card-body">
+        <div class="edd-card-value">{{ card.count }}</div>
+        <div class="edd-card-title" [title]="card.title">{{ card.title }}</div>
+        <div class="edd-card-sub" [title]="card.subtitle">{{ card.subtitle }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer-wise EDD Risk Matrix Table -->
+  <div class="edd-table-card">
+    <div class="edd-table-wrap">
+      <table class="edd-table">
+        <thead>
+          <tr>
+            <th class="col-customer-head">CUSTOMER NAME</th>
+            <th [class.col-highlight]="selectedBracket === 'next72Plus'">
+              <div class="th-label">EDD IN NEXT 72+ HOURS</div>
+              <span class="th-pill">{{ totals.next72Plus }} shipments</span>
+            </th>
+            <th [class.col-highlight]="selectedBracket === 'next48To72'">
+              <div class="th-label">EDD IN NEXT 48 TO 72 HOURS</div>
+              <span class="th-pill">{{ totals.next48To72 }} shipments</span>
+            </th>
+            <th [class.col-highlight]="selectedBracket === 'next24To48'">
+              <div class="th-label">EDD IN NEXT 24 TO 48 HOURS</div>
+              <span class="th-pill">{{ totals.next24To48 }} shipments</span>
+            </th>
+            <th [class.col-highlight]="selectedBracket === 'next0To24'">
+              <div class="th-label">EDD IN NEXT 0 TO 24 HOURS</div>
+              <span class="th-pill">{{ totals.next0To24 }} shipments</span>
+            </th>
+            <th [class.col-highlight]="selectedBracket === 'breached0To24'">
+              <div class="th-label">EDD BREACHED UP TO 24 HOURS</div>
+              <span class="th-pill">{{ totals.breached0To24 }} shipments</span>
+            </th>
+            <th [class.col-highlight]="selectedBracket === 'breached24To48'">
+              <div class="th-label">EDD BREACHED 24 TO 48 HOURS</div>
+              <span class="th-pill">{{ totals.breached24To48 }} shipments</span>
+            </th>
+            <th [class.col-highlight]="selectedBracket === 'breached48Plus'">
+              <div class="th-label">EDD BREACHED ABOVE 48 HOURS</div>
+              <span class="th-pill">{{ totals.breached48Plus }} shipments</span>
+            </th>
+            <th class="col-total-head">TOTAL UNDELIVERED</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let row of customerRiskRows">
+            <td class="col-customer">{{ row.customerName }}</td>
+            <td [class.col-highlight]="selectedBracket === 'next72Plus'">
+              <span class="count-box" [class.is-zero]="row.next72Plus === 0">{{ row.next72Plus }}</span>
+            </td>
+            <td [class.col-highlight]="selectedBracket === 'next48To72'">
+              <span class="count-box" [class.is-zero]="row.next48To72 === 0">{{ row.next48To72 }}</span>
+            </td>
+            <td [class.col-highlight]="selectedBracket === 'next24To48'">
+              <span class="count-box" [class.is-zero]="row.next24To48 === 0">{{ row.next24To48 }}</span>
+            </td>
+            <td [class.col-highlight]="selectedBracket === 'next0To24'">
+              <span class="count-box" [class.is-zero]="row.next0To24 === 0">{{ row.next0To24 }}</span>
+            </td>
+            <td [class.col-highlight]="selectedBracket === 'breached0To24'">
+              <span class="count-box" [class.is-zero]="row.breached0To24 === 0">{{ row.breached0To24 }}</span>
+            </td>
+            <td [class.col-highlight]="selectedBracket === 'breached24To48'">
+              <span class="count-box" [class.is-zero]="row.breached24To48 === 0">{{ row.breached24To48 }}</span>
+            </td>
+            <td [class.col-highlight]="selectedBracket === 'breached48Plus'">
+              <span class="count-box" [class.is-zero]="row.breached48Plus === 0">{{ row.breached48Plus }}</span>
+            </td>
+            <td class="col-total">{{ row.totalUndelivered }}</td>
+          </tr>
+        </tbody>
+
+        <tfoot>
+          <tr>
+            <td class="col-customer">Total</td>
+            <td>{{ totals.next72Plus }}</td>
+            <td>{{ totals.next48To72 }}</td>
+            <td>{{ totals.next24To48 }}</td>
+            <td>{{ totals.next0To24 }}</td>
+            <td>{{ totals.breached0To24 }}</td>
+            <td>{{ totals.breached24To48 }}</td>
+            <td>{{ totals.breached48Plus }}</td>
+            <td class="col-total">{{ totals.totalUndelivered }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="edd-footnote">
+    EDD urgency is calculated from the shipment's remaining hours to EDD. Exact boundaries move into the more urgent bracket; only undelivered stock stages are included.
+  </div>
+</div>

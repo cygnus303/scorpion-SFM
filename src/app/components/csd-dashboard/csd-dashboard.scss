@@ -1,0 +1,472 @@
+.csd-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.csd-grid-6 {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.csd-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.csd-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* Pastel Top-Accent Card Style (Image 1 UI) */
+.csd-stat-card,
+.csd-breakdown-card {
+  --card-bg-start: #eff6ff;
+  --card-bg-end: #ffffff;
+  --card-border: #d7e4fb;
+  --card-top: #93c5fd;
+  --icon-bg: rgba(255, 255, 255, 0.85);
+  --icon-color: #2563eb;
+
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid var(--card-border);
+  border-top: 3px solid var(--card-top);
+  background: linear-gradient(180deg, var(--card-bg-start) 0%, var(--card-bg-end) 100%);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  cursor: pointer;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  }
+}
+
+.csd-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 16px;
+
+  &.compact {
+    gap: 10px;
+    padding: 12px 12px;
+
+    .csd-card-value {
+      font-size: 16px;
+      padding-right: 14px;
+    }
+
+    .csd-card-title {
+      font-size: 11.5px;
+    }
+
+    .csd-card-sub {
+      font-size: 10px;
+    }
+
+    .csd-chevron {
+      position: absolute;
+      top: 10px;
+      right: 8px;
+      font-size: 14px;
+    }
+  }
+}
+
+.csd-icon-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--icon-bg);
+  color: var(--icon-color);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  flex-shrink: 0;
+
+  &.sm {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    font-size: 16px;
+
+    .rupee-symbol {
+      font-size: 15px;
+    }
+  }
+
+  .rupee-symbol {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+  }
+}
+
+.csd-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.csd-card-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+}
+
+.csd-card-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.csd-card-sub {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.csd-chevron {
+  font-size: 17px;
+  color: var(--icon-color);
+  opacity: 0.7;
+  flex-shrink: 0;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.csd-stat-card:hover .csd-chevron {
+  transform: translateX(2px);
+  opacity: 1;
+}
+
+/* Breakdown Cards (PRQ Status & Appointment Deliveries) */
+.csd-breakdown-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 15px;
+}
+
+.csd-breakdown-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.csd-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.csd-mini-box {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 8px;
+  padding: 7px 8px;
+  text-align: left;
+}
+
+.csd-mini-count {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.csd-mini-label {
+  font-size: 10px;
+  font-weight: 500;
+  color: #64748b;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Pastel Color Themes matching Image 1 */
+.theme-blue {
+  --card-bg-start: #eff6ff;
+  --card-bg-end: #fbfdff;
+  --card-border: #d5e4fc;
+  --card-top: #9ac0fa;
+  --icon-bg: #e4effe;
+  --icon-color: #1d4ed8;
+}
+
+.theme-green {
+  --card-bg-start: #ecfdf5;
+  --card-bg-end: #fafefc;
+  --card-border: #c9f0df;
+  --card-top: #7edbb6;
+  --icon-bg: #dcf7ea;
+  --icon-color: #047857;
+}
+
+.theme-teal {
+  --card-bg-start: #eefcf9;
+  --card-bg-end: #fafefd;
+  --card-border: #c5efe6;
+  --card-top: #7ad9c7;
+  --icon-bg: #dcf7f1;
+  --icon-color: #0f766e;
+}
+
+.theme-amber {
+  --card-bg-start: #fffbeb;
+  --card-bg-end: #fffef9;
+  --card-border: #fce4b4;
+  --card-top: #f4c668;
+  --icon-bg: #fef3c7;
+  --icon-color: #b45309;
+}
+
+.theme-orange {
+  --card-bg-start: #fff5ed;
+  --card-bg-end: #fffcfa;
+  --card-border: #f9d8be;
+  --card-top: #f2ae78;
+  --icon-bg: #ffedd5;
+  --icon-color: #c2410c;
+}
+
+.theme-red {
+  --card-bg-start: #fef2f2;
+  --card-bg-end: #fffafa;
+  --card-border: #fcd0d0;
+  --card-top: #f29696;
+  --icon-bg: #fee2e2;
+  --icon-color: #b91c1c;
+}
+
+@media (max-width: 1200px) {
+  .csd-grid-6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .csd-grid-3,
+  .csd-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .csd-grid-6,
+  .csd-grid-3,
+  .csd-grid-4 {
+    grid-template-columns: 1fr;
+  }
+
+  .csd-mini-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Customer-wise SLA Performance Table Card */
+.csd-sla-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.csd-sla-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.csd-sla-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #dc2626;
+  margin-bottom: 3px;
+}
+
+.csd-sla-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.2px;
+}
+
+.csd-sla-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 20px;
+  background: #ffffff;
+}
+
+.csd-sla-period-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.csd-sla-period-sub {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.csd-sla-target-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: #dbeafe;
+    border-color: #93c5fd;
+  }
+
+  i {
+    font-size: 13px;
+  }
+}
+
+.csd-sla-table-wrap {
+  max-height: 390px;
+  overflow: auto;
+  border-top: 1px solid #e2e8f0;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #f8fafc;
+  }
+}
+
+.csd-sla-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 820px;
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 10px 18px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    transition: background-color 0.14s ease;
+
+    &:hover {
+      background: #f8fafc;
+    }
+
+    &:not(:last-child) td {
+      border-bottom: 1px solid #f1f5f9;
+    }
+  }
+
+  tbody td {
+    padding: 12px 18px;
+    font-size: 12px;
+    color: #334155;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .col-customer {
+    color: #1e293b;
+    font-weight: 500;
+  }
+
+  .col-actual {
+    font-weight: 700;
+    color: #0f172a;
+  }
+}
+
+.sla-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sla-pill-na {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.sla-pill-achieved {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.sla-pill-missed {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.sla-review {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.sla-review-achieved {
+  color: #15803d;
+}
+
+.sla-review-missed {
+  color: #b91c1c;
+}

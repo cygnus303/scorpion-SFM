@@ -1,0 +1,140 @@
+<div class="page active fade-in sd-page">
+  <!-- Top 6 Summary Cards in 1 Line -->
+  <div class="sd-cards-row">
+    <div
+      class="sd-stat-card"
+      *ngFor="let card of summaryCards"
+      [ngClass]="['theme-' + card.theme, selectedGroup === card.key ? 'is-selected' : '']"
+      (click)="toggleGroup(card.key)">
+      <div class="sd-icon-box">
+        <span *ngIf="card.isRupee" class="rupee-symbol">₹</span>
+        <i *ngIf="!card.isRupee" [class]="card.icon"></i>
+      </div>
+      <div class="sd-card-body">
+        <div class="sd-card-value">{{ card.value }}</div>
+        <div class="sd-card-title" [title]="card.title">{{ card.title }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Stage & Aging Matrix Table -->
+  <div class="sd-table-card">
+    <div class="sd-table-wrap">
+      <table class="sd-table">
+        <thead>
+          <tr>
+            <th rowspan="2" class="th-customer">CUSTOMER NAME</th>
+
+            <th colspan="4" class="th-group th-blue" [class.is-highlight]="selectedGroup === 'booking'">
+              <div class="th-group-title">BOOKING STOCK</div>
+              <span class="th-pill">{{ totals.booking }} shipments</span>
+            </th>
+
+            <th colspan="4" class="th-group th-neutral" [class.is-highlight]="selectedGroup === 'transhipment'">
+              <div class="th-group-title">TRANSHIPMENT STOCK</div>
+              <span class="th-pill">{{ totals.transhipment }} shipments</span>
+            </th>
+
+            <th colspan="4" class="th-group th-blue" [class.is-highlight]="selectedGroup === 'delivery'">
+              <div class="th-group-title">DELIVERY STOCK</div>
+              <span class="th-pill">{{ totals.delivery }} shipments</span>
+            </th>
+
+            <th rowspan="2" class="th-group th-amber" [class.is-highlight]="selectedGroup === 'failed'">
+              <div class="th-group-title">FAILED DELIVERIES</div>
+              <span class="th-pill">{{ totals.failed }} shipments</span>
+              <div class="th-sub-buckets">0-24 · 24-48 · 48h-7d</div>
+            </th>
+
+            <th rowspan="2" class="th-group th-red" [class.is-highlight]="selectedGroup === 'critical'">
+              <div class="th-group-title">CRITICAL FAILED</div>
+              <span class="th-pill">{{ totals.critical }} shipments</span>
+              <div class="th-sub-buckets">7-15d · 15-30d · 30d+</div>
+            </th>
+
+            <th rowspan="2" class="th-group th-peach" [class.is-highlight]="selectedGroup === 'demurrage'">
+              <div class="th-group-title">UNREALISED DEMURRAGE</div>
+              <span class="th-pill">{{ formatInr(totals.demurrage) }}</span>
+            </th>
+          </tr>
+
+          <tr class="th-sub-row">
+            <th class="th-sub th-blue-sub">0-24H</th>
+            <th class="th-sub th-blue-sub">24-48H</th>
+            <th class="th-sub th-blue-sub">&gt;48H</th>
+            <th class="th-sub th-blue-sub th-border-right">TOTAL</th>
+
+            <th class="th-sub th-neutral-sub">0-24H</th>
+            <th class="th-sub th-neutral-sub">24-48H</th>
+            <th class="th-sub th-neutral-sub">&gt;48H</th>
+            <th class="th-sub th-neutral-sub th-border-right">TOTAL</th>
+
+            <th class="th-sub th-blue-sub">0-24H</th>
+            <th class="th-sub th-blue-sub">24-48H</th>
+            <th class="th-sub th-blue-sub">&gt;48H</th>
+            <th class="th-sub th-blue-sub th-border-right">TOTAL</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let row of customerRows">
+            <td class="col-customer">{{ row.customerName }}</td>
+
+            <!-- Booking Stock -->
+            <td><span class="age-box blue" [class.is-zero]="row.booking.h0To24 === 0">{{ row.booking.h0To24 }}</span></td>
+            <td><span class="age-box blue" [class.is-zero]="row.booking.h24To48 === 0">{{ row.booking.h24To48 }}</span></td>
+            <td><span class="age-box blue" [class.is-zero]="row.booking.h48Plus === 0">{{ row.booking.h48Plus }}</span></td>
+            <td class="col-stage-total col-border-right">{{ row.booking.total }}</td>
+
+            <!-- Transhipment Stock -->
+            <td><span class="age-box blue" [class.is-zero]="row.transhipment.h0To24 === 0">{{ row.transhipment.h0To24 }}</span></td>
+            <td><span class="age-box blue" [class.is-zero]="row.transhipment.h24To48 === 0">{{ row.transhipment.h24To48 }}</span></td>
+            <td><span class="age-box blue" [class.is-zero]="row.transhipment.h48Plus === 0">{{ row.transhipment.h48Plus }}</span></td>
+            <td class="col-stage-total col-border-right">{{ row.transhipment.total }}</td>
+
+            <!-- Delivery Stock -->
+            <td><span class="age-box blue" [class.is-zero]="row.delivery.h0To24 === 0">{{ row.delivery.h0To24 }}</span></td>
+            <td><span class="age-box blue" [class.is-zero]="row.delivery.h24To48 === 0">{{ row.delivery.h24To48 }}</span></td>
+            <td><span class="age-box blue" [class.is-zero]="row.delivery.h48Plus === 0">{{ row.delivery.h48Plus }}</span></td>
+            <td class="col-stage-total col-border-right">{{ row.delivery.total }}</td>
+
+            <!-- Failed Deliveries (3 mini amber boxes) -->
+            <td class="col-border-right">
+              <div class="triple-box">
+                <span class="age-box amber" [class.is-zero]="val === 0" *ngFor="let val of row.failed">{{ val }}</span>
+              </div>
+            </td>
+
+            <!-- Critical Failed (3 mini red boxes) -->
+            <td class="col-border-right">
+              <div class="triple-box">
+                <span class="age-box red" [class.is-zero]="val === 0" *ngFor="let val of row.critical">{{ val }}</span>
+              </div>
+            </td>
+
+            <!-- Unrealised Demurrage -->
+            <td class="col-demurrage" [class.is-empty]="row.unrealisedDemurrage === 0">
+              {{ formatInr(row.unrealisedDemurrage) }}
+            </td>
+          </tr>
+        </tbody>
+
+        <tfoot>
+          <tr>
+            <td class="col-customer">Total</td>
+            <td colspan="4" class="col-border-right">{{ totals.booking }}</td>
+            <td colspan="4" class="col-border-right">{{ totals.transhipment }}</td>
+            <td colspan="4" class="col-border-right">{{ totals.delivery }}</td>
+            <td class="col-border-right">{{ totals.failed }}</td>
+            <td class="col-border-right">{{ totals.critical }}</td>
+            <td class="col-demurrage-total">{{ formatInr(totals.demurrage) }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="sd-footnote">
+    Demurrage = ₹0.5 per kg per day × shipment weight × days lying undelivered. Aging is measured as time spent in the current stage.
+  </div>
+</div>
