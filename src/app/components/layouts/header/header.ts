@@ -277,6 +277,10 @@ export class Header implements OnInit, OnDestroy {
       'payment': 'payment',
       'appointment-delivery': 'appointment-delivery',
       'my-customer': 'my-customer',
+      'csd-dashboard': 'csd-dashboard',
+      'edd-risk-tracker': 'edd-risk-tracker',
+      'service-desk': 'service-desk',
+      'alert-notification': 'alert-notification',
     };
 
     let menuKey = routeToMenuKey[cleanUrl];

@@ -1,4 +1,20 @@
 <div class="page active fade-in edd-risk-page">
+  <!-- EDD Dashboard Header Card -->
+  <div class="edd-header-card">
+    <div class="edd-header-left">
+      <div class="edd-eyebrow">CUSTOMER-WISE SERVICE CONTROL</div>
+      <h4 class="edd-page-title">EDD Dashboard</h4>
+      <p class="edd-page-subtitle">
+        Undelivered Booking, Transhipment, and Delivery Stock grouped by estimated delivery urgency.
+      </p>
+    </div>
+    <div class="edd-header-right">
+      <div class="edd-as-on-label">As on date</div>
+      <div class="edd-as-on-date">{{ asOnDate | date: 'dd MMM yyyy' }}</div>
+      <div class="edd-as-on-count">{{ totals.totalUndelivered }} undelivered stock shipments</div>
+    </div>
+  </div>
+
   <!-- All 7 Risk Cards in 1 Line -->
   <div class="edd-cards-row">
     <div

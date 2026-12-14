@@ -39,6 +39,7 @@ export interface EddCustomerRow {
   styleUrl: './edd-risk-tracker.scss',
 })
 export class EddRiskTracker {
+  public asOnDate: Date = new Date();
   public selectedBracket: EddBracketKey | null = null;
 
   public riskCards: EddRiskCard[] = [
