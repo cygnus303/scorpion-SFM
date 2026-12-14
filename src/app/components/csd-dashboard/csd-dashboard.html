@@ -1,15 +1,67 @@
 <div class="page active fade-in csd-dashboard">
   <!-- Top 6 Summary Cards in 1 Line -->
   <div class="csd-grid-6">
-    <div class="csd-stat-card compact" *ngFor="let card of topSummaryCards" [ngClass]="'theme-' + card.theme">
-      <div class="csd-icon-box sm">
-        <span *ngIf="card.isRupee" class="rupee-symbol">₹</span>
-        <i *ngIf="!card.isRupee" [class]="card.icon"></i>
-      </div>
+    <div
+      class="csd-stat-card compact theme-blue"
+      [class.is-selected]="showManagedCustomers && activeQueryType === 'CustomerWise'"
+      (click)="getManagedCustomers('CustomerWise')">
+      <div class="csd-icon-box sm"><i class="ri-group-line"></i></div>
       <div class="csd-card-body">
-        <div class="csd-card-value">{{ card.value }}</div>
-        <div class="csd-card-title" [title]="card.title">{{ card.title }}</div>
-        <div class="csd-card-sub" [title]="card.subtitle">{{ card.subtitle }}</div>
+        <div class="csd-card-value">{{ dashboardData?.Customers ?? 0 }}</div>
+        <div class="csd-card-title" title="No. of Customers">No. of Customers</div>
+        <div class="csd-card-sub">As on {{ dashboardData?.AsOnDate ? (dashboardData.AsOnDate | date: 'dd MMM yyyy') : '--' }}</div>
+      </div>
+      <i class="ri-arrow-right-s-line csd-chevron"></i>
+    </div>
+
+    <div class="csd-stat-card compact theme-green">
+      <div class="csd-icon-box sm"><span class="rupee-symbol">₹</span></div>
+      <div class="csd-card-body">
+        <div class="csd-card-value">{{ formatAmount(dashboardData?.TotalSales) }}</div>
+        <div class="csd-card-title" title="Target / Total Sales">Target / Total Sales</div>
+        <div class="csd-card-sub">
+          Target {{ dashboardData?.SalesTarget != null ? formatAmount(dashboardData.SalesTarget) : 'N/A' }}
+        </div>
+      </div>
+      <i class="ri-arrow-right-s-line csd-chevron"></i>
+    </div>
+
+    <div class="csd-stat-card compact theme-amber">
+      <div class="csd-icon-box sm"><span class="rupee-symbol">₹</span></div>
+      <div class="csd-card-body">
+        <div class="csd-card-value">{{ formatAmount(dashboardData?.TotalOutstanding) }}</div>
+        <div class="csd-card-title" title="Total Outstanding">Total Outstanding</div>
+        <div class="csd-card-sub">Unpaid invoice value</div>
+      </div>
+      <i class="ri-arrow-right-s-line csd-chevron"></i>
+    </div>
+
+    <div class="csd-stat-card compact theme-green">
+      <div class="csd-icon-box sm"><i class="ri-checkbox-circle-line"></i></div>
+      <div class="csd-card-body">
+        <div class="csd-card-value">{{ dashboardData?.OnTimeDeliveries ?? 0 }}</div>
+        <div class="csd-card-title" title="On Time / Early">On Time / Early</div>
+        <div class="csd-card-sub">Delivered within EDD</div>
+      </div>
+      <i class="ri-arrow-right-s-line csd-chevron"></i>
+    </div>
+
+    <div class="csd-stat-card compact theme-orange">
+      <div class="csd-icon-box sm"><i class="ri-line-chart-line"></i></div>
+      <div class="csd-card-body">
+        <div class="csd-card-value">{{ dashboardData?.LateDeliveries ?? 0 }}</div>
+        <div class="csd-card-title" title="Late Deliveries">Late Deliveries</div>
+        <div class="csd-card-sub">Delivered after EDD</div>
+      </div>
+      <i class="ri-arrow-right-s-line csd-chevron"></i>
+    </div>
+
+    <div class="csd-stat-card compact theme-blue">
+      <div class="csd-icon-box sm"><i class="ri-focus-2-line"></i></div>
+      <div class="csd-card-body">
+        <div class="csd-card-value">{{ (dashboardData?.SLAPercent ?? 0) | number: '1.1-1' }}%</div>
+        <div class="csd-card-title" title="SLA %">SLA %</div>
+        <div class="csd-card-sub">On time ÷ delivered</div>
       </div>
       <i class="ri-arrow-right-s-line csd-chevron"></i>
     </div>
@@ -17,29 +69,62 @@
 
   <!-- Service Operations Row -->
   <div class="csd-grid-3 csd-ops-grid">
-    <div class="csd-breakdown-card" *ngFor="let group of serviceBreakdownCards" [ngClass]="'theme-' + group.theme">
+    <div class="csd-breakdown-card theme-teal">
       <div class="csd-breakdown-head">
-        <div class="csd-icon-box sm">
-          <i [class]="group.icon"></i>
-        </div>
-        <div class="csd-card-title">{{ group.title }}</div>
+        <div class="csd-icon-box sm"><i class="ri-stack-line"></i></div>
+        <div class="csd-card-title">PRQ Status</div>
       </div>
       <div class="csd-mini-grid">
-        <div class="csd-mini-box" *ngFor="let item of group.items">
-          <div class="csd-mini-count">{{ item.count }}</div>
-          <div class="csd-mini-label">{{ item.label }}</div>
+        <div class="csd-mini-box">
+          <div class="csd-mini-count">{{ dashboardData?.PrqGenerated ?? 0 }}</div>
+          <div class="csd-mini-label">Generated</div>
+        </div>
+        <div class="csd-mini-box">
+          <div class="csd-mini-count">{{ dashboardData?.PrqAssigned ?? 0 }}</div>
+          <div class="csd-mini-label">Assigned</div>
+        </div>
+        <div class="csd-mini-box">
+          <div class="csd-mini-count">{{ dashboardData?.PrqInProgress ?? 0 }}</div>
+          <div class="csd-mini-label">In-Progress</div>
+        </div>
+        <div class="csd-mini-box">
+          <div class="csd-mini-count">{{ dashboardData?.PrqCancelled ?? 0 }}</div>
+          <div class="csd-mini-label">Cancelled</div>
         </div>
       </div>
     </div>
 
-    <div class="csd-stat-card" [ngClass]="'theme-' + meetingsCard.theme">
-      <div class="csd-icon-box">
-        <i [class]="meetingsCard.icon"></i>
+    <div class="csd-breakdown-card theme-blue">
+      <div class="csd-breakdown-head">
+        <div class="csd-icon-box sm"><i class="ri-calendar-event-line"></i></div>
+        <div class="csd-card-title">Appointment Deliveries</div>
       </div>
+      <div class="csd-mini-grid">
+        <div class="csd-mini-box">
+          <div class="csd-mini-count">{{ dashboardData?.ApptToday ?? 0 }}</div>
+          <div class="csd-mini-label">Today</div>
+        </div>
+        <div class="csd-mini-box">
+          <div class="csd-mini-count">{{ dashboardData?.ApptTomorrow ?? 0 }}</div>
+          <div class="csd-mini-label">Tomorrow</div>
+        </div>
+        <div class="csd-mini-box">
+          <div class="csd-mini-count">{{ dashboardData?.ApptDayAfter ?? 0 }}</div>
+          <div class="csd-mini-label">Day After</div>
+        </div>
+        <div class="csd-mini-box">
+          <div class="csd-mini-count">{{ dashboardData?.ApptFailed ?? 0 }}</div>
+          <div class="csd-mini-label">Failed</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="csd-stat-card theme-red">
+      <div class="csd-icon-box"><i class="ri-phone-line"></i></div>
       <div class="csd-card-body">
-        <div class="csd-card-value">{{ meetingsCard.value }}</div>
-        <div class="csd-card-title">{{ meetingsCard.title }}</div>
-        <div class="csd-card-sub">{{ meetingsCard.subtitle }}</div>
+        <div class="csd-card-value">{{ dashboardData?.MeetingsHeld ?? 0 }}</div>
+        <div class="csd-card-title">Meetings Held</div>
+        <div class="csd-card-sub">Customer meetings in selected period</div>
       </div>
       <i class="ri-arrow-right-s-line csd-chevron"></i>
     </div>
@@ -47,80 +132,100 @@
 
   <!-- Customer Communication Row -->
   <div class="csd-grid-4">
-    <div class="csd-stat-card" *ngFor="let card of communicationCards" [ngClass]="'theme-' + card.theme">
-      <div class="csd-icon-box">
-        <i [class]="card.icon"></i>
-      </div>
+    <div class="csd-stat-card theme-red">
+      <div class="csd-icon-box"><i class="ri-chat-3-line"></i></div>
       <div class="csd-card-body">
-        <div class="csd-card-value">{{ card.value }}</div>
-        <div class="csd-card-title">{{ card.title }}</div>
-        <div class="csd-card-sub">{{ card.subtitle }}</div>
+        <div class="csd-card-value">{{ dashboardData?.Complaints ?? 0 }}</div>
+        <div class="csd-card-title">Complaints</div>
+        <div class="csd-card-sub">Complaint tickets</div>
+      </div>
+      <i class="ri-arrow-right-s-line csd-chevron"></i>
+    </div>
+
+    <div class="csd-stat-card theme-red">
+      <div class="csd-icon-box"><i class="ri-error-warning-line"></i></div>
+      <div class="csd-card-body">
+        <div class="csd-card-value">{{ dashboardData?.EscalatedComplaints ?? 0 }}</div>
+        <div class="csd-card-title">Escalated Complaints</div>
+        <div class="csd-card-sub">Priority escalations</div>
+      </div>
+      <i class="ri-arrow-right-s-line csd-chevron"></i>
+    </div>
+
+    <div class="csd-stat-card theme-blue">
+      <div class="csd-icon-box"><i class="ri-coupon-3-line"></i></div>
+      <div class="csd-card-body">
+        <div class="csd-card-value">{{ dashboardData?.EnquiryTickets ?? 0 }}</div>
+        <div class="csd-card-title">Enquiry Tickets</div>
+        <div class="csd-card-sub">{{ dashboardData?.EnquiryOpen ?? 0 }} Open · {{ dashboardData?.EnquiryResolved ?? 0 }} Resolved</div>
+      </div>
+      <i class="ri-arrow-right-s-line csd-chevron"></i>
+    </div>
+
+    <div class="csd-stat-card theme-amber">
+      <div class="csd-icon-box"><i class="ri-notification-3-line"></i></div>
+      <div class="csd-card-body">
+        <div class="csd-card-value">{{ dashboardData?.UnreadTotal ?? 0 }}</div>
+        <div class="csd-card-title">Unread Alerts & Notifications</div>
+        <div class="csd-card-sub">{{ dashboardData?.UnreadAlerts ?? 0 }} Alerts · {{ dashboardData?.UnreadNotifications ?? 0 }} Notifications</div>
       </div>
       <i class="ri-arrow-right-s-line csd-chevron"></i>
     </div>
   </div>
 
-  <!-- Customer-wise SLA Performance Table -->
-  <div class="csd-sla-card">
+  <!-- Managed Customers Detail Card (on No. of Customers click) -->
+  <div class="csd-sla-card" *ngIf="showManagedCustomers">
     <div class="csd-sla-header">
       <div>
         <div class="csd-sla-eyebrow">CUSTOMER-WISE DETAIL</div>
-        <h5 class="csd-sla-title">Customer-wise SLA Performance</h5>
+        <h5 class="csd-sla-title">Managed Customers</h5>
       </div>
-    </div>
-
-    <div class="csd-sla-subbar">
-      <div>
-        <div class="csd-sla-period-title">SLA review period</div>
-        <div class="csd-sla-period-sub">Actual performance follows the selected activity period: 01 Dec 2026 to 04 Dec 2026.</div>
-      </div>
-      <button type="button" class="csd-sla-target-btn">
-        <i class="ri-equalizer-line"></i> Manage SLA Targets
+      <button type="button" class="csd-close-btn" (click)="closeManagedCustomers()">
+        <i class="ri-close-line"></i> Close
       </button>
     </div>
 
-    <div class="csd-sla-table-wrap">
+    <div class="csd-sla-table-wrap no-top-border">
       <table class="csd-sla-table">
         <thead>
           <tr>
             <th>CUSTOMER NAME</th>
-            <th>ON TIME / EARLY</th>
-            <th>LATE</th>
-            <th>ACTUAL SLA</th>
-            <th>TARGET SLA</th>
-            <th>ACHIEVEMENT</th>
-            <th>ACTUAL VS TARGET</th>
-            <th>REVIEW</th>
+            <th>PORTFOLIO STATUS</th>
+            <th>ACCOUNT VIEW</th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of slaPerformanceList">
-            <td class="col-customer">{{ row.customerName }}</td>
-            <td>{{ row.onTimeEarly }}</td>
-            <td>{{ row.late }}</td>
-            <td class="col-actual">{{ row.actualSla }}</td>
-            <td>{{ row.targetSla }}</td>
-            <td>{{ row.achievement }}</td>
-            <td>
-              <span
-                class="sla-pill"
-                [class.sla-pill-achieved]="row.status === 'achieved'"
-                [class.sla-pill-missed]="row.status === 'missed'"
-                [class.sla-pill-na]="row.status === 'na'">
-                {{ row.actualVsTarget }}
-              </span>
-            </td>
-            <td>
-              <span
-                class="sla-review"
-                [class.sla-review-achieved]="row.status === 'achieved'"
-                [class.sla-review-missed]="row.status === 'missed'">
-                {{ row.review }}
-              </span>
+          <tr *ngIf="isCustomersLoading">
+            <td colspan="3" class="py-5 text-center">
+              <div class="spinner-border text-danger" role="status" style="width: 2rem; height: 2rem;">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+              <div class="mt-2 text-muted small">Loading customers...</div>
             </td>
           </tr>
+          <ng-container *ngIf="!isCustomersLoading">
+            <tr *ngIf="managedCustomersList.length === 0">
+              <td colspan="3" class="text-center py-4 text-muted">No customers found</td>
+            </tr>
+            <tr *ngFor="let cust of managedCustomersList">
+              <td class="col-customer">{{ cust.CustomerCode }} : {{ cust.CustomerName }}</td>
+              <td>
+                <span
+                  class="sla-pill"
+                  [class.sla-pill-achieved]="cust.IsActive"
+                  [class.sla-pill-na]="!cust.IsActive">
+                  {{ cust.IsActive ? 'Active' : 'Non-active' }}
+                </span>
+              </td>
+              <td>Managed customer</td>
+            </tr>
+          </ng-container>
         </tbody>
       </table>
+    </div>
+
+    <div class="csd-table-footer" *ngIf="!isCustomersLoading">
+      Total Customers: <strong>{{ managedCustomersList.length }}</strong>
     </div>
   </div>
 </div>

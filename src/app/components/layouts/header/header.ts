@@ -277,8 +277,8 @@ export class Header implements OnInit, OnDestroy {
       'appointment-delivery': 'appointment-delivery',
       'my-customer': 'my-customer',
       'csd-dashboard': 'csd-dashboard',
-      'service-desk': 'service-desk',
       'edd-risk-tracker': 'edd-risk-tracker',
+      'service-desk': 'service-desk',
       'alert-notification': 'alert-notification',
     };
 

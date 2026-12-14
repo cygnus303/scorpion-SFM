@@ -4,6 +4,73 @@
   gap: 14px;
 }
 
+/* EDD Dashboard Header Card */
+.edd-header-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 22px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.edd-header-left {
+  min-width: 0;
+}
+
+.edd-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #dc2626;
+  margin-bottom: 3px;
+}
+
+.edd-page-title {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+}
+
+.edd-page-subtitle {
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.edd-header-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.edd-as-on-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.edd-as-on-date {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 2px 0;
+  line-height: 1.2;
+}
+
+.edd-as-on-count {
+  font-size: 11px;
+  font-weight: 500;
+  color: #64748b;
+}
+
 /* All 7 Risk Cards in 1 Line (CSD Pastel Top-Accent Style) */
 .edd-cards-row {
   display: grid;
@@ -163,8 +230,8 @@
 }
 
 .edd-table-wrap {
-  max-height: calc(100vh - 250px);
-  min-height: 360px;
+  max-height: calc(100vh - 355px);
+  min-height: 300px;
   overflow: auto;
 
   &::-webkit-scrollbar {
@@ -334,6 +401,17 @@
 @media (max-width: 820px) {
   .edd-cards-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .edd-header-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .edd-header-right {
+    text-align: left;
   }
 }
 
