@@ -1,21 +1,108 @@
 <div class="page active fade-in sd-page">
+  <!-- Skeleton Loader for Cards -->
+  <ng-container *ngIf="isCardsLoading">
+    <div class="sd-cards-row">
+      <div
+        class="sd-stat-card"
+        *ngFor="let i of [1, 2, 3, 4, 5, 6]"
+        style="border-color: #ececec; border-top-color: #ececec; background: #fff; cursor: default;">
+        <div class="skeleton" style="width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;"></div>
+        <div class="sd-card-body">
+          <div class="skeleton" style="width: 48%; height: 20px; border-radius: 4px;"></div>
+          <div class="skeleton" style="width: 78%; height: 11px; border-radius: 4px; margin-top: 6px;"></div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
   <!-- Top 6 Summary Cards in 1 Line -->
+  <ng-container *ngIf="!isCardsLoading">
   <div class="sd-cards-row">
+    <!-- 1. Booking Stock -->
     <div
-      class="sd-stat-card"
-      *ngFor="let card of summaryCards"
-      [ngClass]="['theme-' + card.theme, selectedGroup === card.key ? 'is-selected' : '']"
-      (click)="toggleGroup(card.key)">
+      class="sd-stat-card theme-blue"
+      [class.is-selected]="selectedGroup === 'booking'"
+      (click)="toggleGroup('booking')">
       <div class="sd-icon-box">
-        <span *ngIf="card.isRupee" class="rupee-symbol">₹</span>
-        <i *ngIf="!card.isRupee" [class]="card.icon"></i>
+        <i class="ri-building-2-line"></i>
       </div>
       <div class="sd-card-body">
-        <div class="sd-card-value">{{ card.value }}</div>
-        <div class="sd-card-title" [title]="card.title">{{ card.title }}</div>
+        <div class="sd-card-value">{{ serviceCount?.BookingStock || 0 }}</div>
+        <div class="sd-card-title" title="Booking Stock">Booking Stock</div>
+      </div>
+    </div>
+
+    <!-- 2. Transhipment -->
+    <div
+      class="sd-stat-card theme-teal"
+      [class.is-selected]="selectedGroup === 'transhipment'"
+      (click)="toggleGroup('transhipment')">
+      <div class="sd-icon-box">
+        <i class="ri-truck-line"></i>
+      </div>
+      <div class="sd-card-body">
+        <div class="sd-card-value">{{ serviceCount?.TranshipmentStock || 0 }}</div>
+        <div class="sd-card-title" title="Transhipment">Transhipment</div>
+      </div>
+    </div>
+
+    <!-- 3. Delivery Stock -->
+    <div
+      class="sd-stat-card theme-amber"
+      [class.is-selected]="selectedGroup === 'delivery'"
+      (click)="toggleGroup('delivery')">
+      <div class="sd-icon-box">
+        <i class="ri-box-3-line"></i>
+      </div>
+      <div class="sd-card-body">
+        <div class="sd-card-value">{{ serviceCount?.DeliveryStock || 0 }}</div>
+        <div class="sd-card-title" title="Delivery Stock">Delivery Stock</div>
+      </div>
+    </div>
+
+    <!-- 4. Failed -->
+    <div
+      class="sd-stat-card theme-orange"
+      [class.is-selected]="selectedGroup === 'failed'"
+      (click)="toggleGroup('failed')">
+      <div class="sd-icon-box">
+        <i class="ri-alert-line"></i>
+      </div>
+      <div class="sd-card-body">
+        <div class="sd-card-value">{{ serviceCount?.FailedDeliveries || 0 }}</div>
+        <div class="sd-card-title" title="Failed">Failed</div>
+      </div>
+    </div>
+
+    <!-- 5. Critical -->
+    <div
+      class="sd-stat-card theme-red"
+      [class.is-selected]="selectedGroup === 'critical'"
+      (click)="toggleGroup('critical')">
+      <div class="sd-icon-box">
+        <i class="ri-alert-line"></i>
+      </div>
+      <div class="sd-card-body">
+        <div class="sd-card-value">{{ serviceCount?.CriticalFailed || 0 }}</div>
+        <div class="sd-card-title" title="Critical">Critical</div>
+      </div>
+    </div>
+
+    <!-- 6. Unrealised Demurrage -->
+    <div
+      class="sd-stat-card theme-peach"
+      [class.is-selected]="selectedGroup === 'demurrage'"
+      (click)="toggleGroup('demurrage')">
+      <div class="sd-icon-box">
+        <span class="rupee-symbol">₹</span>
+      </div>
+      <div class="sd-card-body">
+        <div class="sd-card-value">{{ formatCardInr(serviceCount?.UnrealisedDemurrage) }}</div>
+        <div class="sd-card-title" title="Unrealised Demurrage">Unrealised Demurrage</div>
       </div>
     </div>
   </div>
+  </ng-container>
 
   <!-- Customer Stage & Aging Matrix Table -->
   <div class="sd-table-card">
@@ -54,7 +141,7 @@
 
             <th rowspan="2" class="th-group th-peach" [class.is-highlight]="selectedGroup === 'demurrage'">
               <div class="th-group-title">UNREALISED DEMURRAGE</div>
-              <span class="th-pill">{{ formatInr(totals.demurrage) }}</span>
+              <span class="th-pill">{{ formatCardInr(totals.demurrage) }}</span>
             </th>
           </tr>
 
@@ -77,38 +164,155 @@
         </thead>
 
         <tbody>
+          <tr *ngIf="isTableLoading">
+            <td colspan="16" style="text-align: center; padding: 36px;">
+              <div class="spinner-border spinner-border-sm text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+              <div style="font-size: 12px; color: #64748b; margin-top: 8px;">Loading customer data...</div>
+            </td>
+          </tr>
+
+          <tr *ngIf="!isTableLoading && customerRows.length === 0">
+            <td colspan="16" style="text-align: center; padding: 36px; font-size: 12px; color: #94a3b8;">
+              No data found
+            </td>
+          </tr>
+
+          <ng-container *ngIf="!isTableLoading && customerRows.length > 0">
           <tr *ngFor="let row of customerRows">
             <td class="col-customer">{{ row.customerName }}</td>
 
             <!-- Booking Stock -->
-            <td><span class="age-box blue" [class.is-zero]="row.booking.h0To24 === 0">{{ row.booking.h0To24 }}</span></td>
-            <td><span class="age-box blue" [class.is-zero]="row.booking.h24To48 === 0">{{ row.booking.h24To48 }}</span></td>
-            <td><span class="age-box blue" [class.is-zero]="row.booking.h48Plus === 0">{{ row.booking.h48Plus }}</span></td>
-            <td class="col-stage-total col-border-right">{{ row.booking.total }}</td>
+            <td>
+              <span
+                class="age-box blue"
+                [class.is-zero]="row.booking.h0To24 === 0"
+                [class.is-clickable]="row.booking.h0To24 > 0"
+                (click)="row.booking.h0To24 > 0 && openShipmentsDrawer(row, 'BOOKING', 1, 'Booking Stock 0-24 Hours')">
+                {{ row.booking.h0To24 }}
+              </span>
+            </td>
+            <td>
+              <span
+                class="age-box blue"
+                [class.is-zero]="row.booking.h24To48 === 0"
+                [class.is-clickable]="row.booking.h24To48 > 0"
+                (click)="row.booking.h24To48 > 0 && openShipmentsDrawer(row, 'BOOKING', 2, 'Booking Stock 24-48 Hours')">
+                {{ row.booking.h24To48 }}
+              </span>
+            </td>
+            <td>
+              <span
+                class="age-box blue"
+                [class.is-zero]="row.booking.h48Plus === 0"
+                [class.is-clickable]="row.booking.h48Plus > 0"
+                (click)="row.booking.h48Plus > 0 && openShipmentsDrawer(row, 'BOOKING', 3, 'Booking Stock >48 Hours')">
+                {{ row.booking.h48Plus }}
+              </span>
+            </td>
+            <td
+              class="col-stage-total col-border-right"
+              [class.is-clickable]="row.booking.total > 0"
+              (click)="row.booking.total > 0 && openShipmentsDrawer(row, 'BOOKING', null, 'Booking Stock')">
+              {{ row.booking.total }}
+            </td>
 
             <!-- Transhipment Stock -->
-            <td><span class="age-box blue" [class.is-zero]="row.transhipment.h0To24 === 0">{{ row.transhipment.h0To24 }}</span></td>
-            <td><span class="age-box blue" [class.is-zero]="row.transhipment.h24To48 === 0">{{ row.transhipment.h24To48 }}</span></td>
-            <td><span class="age-box blue" [class.is-zero]="row.transhipment.h48Plus === 0">{{ row.transhipment.h48Plus }}</span></td>
-            <td class="col-stage-total col-border-right">{{ row.transhipment.total }}</td>
+            <td>
+              <span
+                class="age-box blue"
+                [class.is-zero]="row.transhipment.h0To24 === 0"
+                [class.is-clickable]="row.transhipment.h0To24 > 0"
+                (click)="row.transhipment.h0To24 > 0 && openShipmentsDrawer(row, 'TRANSHIPMENT', 1, 'Transhipment Stock 0-24 Hours')">
+                {{ row.transhipment.h0To24 }}
+              </span>
+            </td>
+            <td>
+              <span
+                class="age-box blue"
+                [class.is-zero]="row.transhipment.h24To48 === 0"
+                [class.is-clickable]="row.transhipment.h24To48 > 0"
+                (click)="row.transhipment.h24To48 > 0 && openShipmentsDrawer(row, 'TRANSHIPMENT', 2, 'Transhipment Stock 24-48 Hours')">
+                {{ row.transhipment.h24To48 }}
+              </span>
+            </td>
+            <td>
+              <span
+                class="age-box blue"
+                [class.is-zero]="row.transhipment.h48Plus === 0"
+                [class.is-clickable]="row.transhipment.h48Plus > 0"
+                (click)="row.transhipment.h48Plus > 0 && openShipmentsDrawer(row, 'TRANSHIPMENT', 3, 'Transhipment Stock >48 Hours')">
+                {{ row.transhipment.h48Plus }}
+              </span>
+            </td>
+            <td
+              class="col-stage-total col-border-right"
+              [class.is-clickable]="row.transhipment.total > 0"
+              (click)="row.transhipment.total > 0 && openShipmentsDrawer(row, 'TRANSHIPMENT', null, 'Transhipment Stock')">
+              {{ row.transhipment.total }}
+            </td>
 
             <!-- Delivery Stock -->
-            <td><span class="age-box blue" [class.is-zero]="row.delivery.h0To24 === 0">{{ row.delivery.h0To24 }}</span></td>
-            <td><span class="age-box blue" [class.is-zero]="row.delivery.h24To48 === 0">{{ row.delivery.h24To48 }}</span></td>
-            <td><span class="age-box blue" [class.is-zero]="row.delivery.h48Plus === 0">{{ row.delivery.h48Plus }}</span></td>
-            <td class="col-stage-total col-border-right">{{ row.delivery.total }}</td>
+            <td>
+              <span
+                class="age-box blue"
+                [class.is-zero]="row.delivery.h0To24 === 0"
+                [class.is-clickable]="row.delivery.h0To24 > 0"
+                (click)="row.delivery.h0To24 > 0 && openShipmentsDrawer(row, 'DELIVERY', 1, 'Delivery Stock 0-24 Hours')">
+                {{ row.delivery.h0To24 }}
+              </span>
+            </td>
+            <td>
+              <span
+                class="age-box blue"
+                [class.is-zero]="row.delivery.h24To48 === 0"
+                [class.is-clickable]="row.delivery.h24To48 > 0"
+                (click)="row.delivery.h24To48 > 0 && openShipmentsDrawer(row, 'DELIVERY', 2, 'Delivery Stock 24-48 Hours')">
+                {{ row.delivery.h24To48 }}
+              </span>
+            </td>
+            <td>
+              <span
+                class="age-box blue"
+                [class.is-zero]="row.delivery.h48Plus === 0"
+                [class.is-clickable]="row.delivery.h48Plus > 0"
+                (click)="row.delivery.h48Plus > 0 && openShipmentsDrawer(row, 'DELIVERY', 3, 'Delivery Stock >48 Hours')">
+                {{ row.delivery.h48Plus }}
+              </span>
+            </td>
+            <td
+              class="col-stage-total col-border-right"
+              [class.is-clickable]="row.delivery.total > 0"
+              (click)="row.delivery.total > 0 && openShipmentsDrawer(row, 'DELIVERY', null, 'Delivery Stock')">
+              {{ row.delivery.total }}
+            </td>
 
             <!-- Failed Deliveries (3 mini amber boxes) -->
             <td class="col-border-right">
               <div class="triple-box">
-                <span class="age-box amber" [class.is-zero]="val === 0" *ngFor="let val of row.failed">{{ val }}</span>
+                <span
+                  class="age-box amber"
+                  *ngFor="let val of row.failed; let i = index"
+                  [class.is-zero]="val === 0"
+                  [class.is-clickable]="val > 0"
+                  (click)="val > 0 && openShipmentsDrawer(row, 'FAILED', i + 1, getFailedLabel(i))">
+                  {{ val }}
+                </span>
               </div>
             </td>
 
             <!-- Critical Failed (3 mini red boxes) -->
             <td class="col-border-right">
               <div class="triple-box">
-                <span class="age-box red" [class.is-zero]="val === 0" *ngFor="let val of row.critical">{{ val }}</span>
+                <span
+                  class="age-box red"
+                  *ngFor="let val of row.critical; let i = index"
+                  [class.is-zero]="val === 0"
+                  [class.is-clickable]="val > 0"
+                  (click)="val > 0 && openShipmentsDrawer(row, 'CRITICAL', i + 1, getCriticalLabel(i))">
+                  {{ val }}
+                </span>
               </div>
             </td>
 
@@ -117,9 +321,10 @@
               {{ formatInr(row.unrealisedDemurrage) }}
             </td>
           </tr>
+          </ng-container>
         </tbody>
 
-        <tfoot>
+        <tfoot *ngIf="!isTableLoading && customerRows.length > 0">
           <tr>
             <td class="col-customer">Total</td>
             <td colspan="4" class="col-border-right">{{ totals.booking }}</td>
@@ -127,7 +332,7 @@
             <td colspan="4" class="col-border-right">{{ totals.delivery }}</td>
             <td class="col-border-right">{{ totals.failed }}</td>
             <td class="col-border-right">{{ totals.critical }}</td>
-            <td class="col-demurrage-total">{{ formatInr(totals.demurrage) }}</td>
+            <td class="col-demurrage-total">{{ formatCardInr(totals.demurrage) }}</td>
           </tr>
         </tfoot>
       </table>
@@ -138,3 +343,155 @@
     Demurrage = ₹0.5 per kg per day × shipment weight × days lying undelivered. Aging is measured as time spent in the current stage.
   </div>
 </div>
+
+<!-- Shipments Slide-Over Drawer -->
+<div class="sd-drawer-backdrop" *ngIf="isDrawerOpen" (click)="closeDrawer()"></div>
+  <div class="sd-drawer" *ngIf="isDrawerOpen">
+    <div class="sd-drawer-header">
+      <div>
+        <h5 class="sd-drawer-title">{{ drawerCustomerName }}</h5>
+        <div class="sd-drawer-sub">{{ drawerSubtitle }}</div>
+      </div>
+      <button type="button" class="sd-drawer-close" (click)="closeDrawer()" title="Close">
+        <i class="ri-close-line"></i>
+      </button>
+    </div>
+
+    <div class="sd-drawer-toolbar">
+      <span class="sd-shipment-pill">{{ filteredShipments.length }} shipments</span>
+      <div class="sd-drawer-search">
+        <input
+          type="text"
+          [(ngModel)]="shipmentSearchText"
+          placeholder="Search waybill, city, location..." />
+      </div>
+    </div>
+
+    <div class="sd-drawer-body">
+      <table class="sd-drawer-table">
+        <thead>
+          <tr>
+            <th>WAYBILL</th>
+            <th>ORIGIN</th>
+            <th>DESTINATION</th>
+            <th>CURRENT LOCATION</th>
+            <th>WEIGHT</th>
+            <th>AGE IN STAGE</th>
+            <th>TIME TO EDD</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="isShipmentsLoading">
+            <td colspan="8" class="sd-drawer-state">
+              <div class="spinner-border spinner-border-sm text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+              <div style="margin-top: 8px;">Loading shipments...</div>
+            </td>
+          </tr>
+
+          <tr *ngIf="!isShipmentsLoading && filteredShipments.length === 0">
+            <td colspan="8" class="sd-drawer-state">
+              No shipments found
+            </td>
+          </tr>
+
+          <ng-container *ngIf="!isShipmentsLoading && filteredShipments.length > 0">
+            <tr *ngFor="let item of filteredShipments">
+              <td class="col-waybill">{{ item.Waybill || '--' }}</td>
+              <td>{{ item.Origin || '--' }}</td>
+              <td>{{ item.Destination || '--' }}</td>
+              <td>{{ item.CurrentLocation || '--' }}</td>
+              <td>{{ formatWeight(item.WeightKg) }}</td>
+              <td>{{ formatAgeInStage(item) }}</td>
+              <td
+                [class.text-overdue]="formatTimeToEdd(item.EDD).isOverdue">
+                {{ formatTimeToEdd(item.EDD).text }}
+              </td>
+              <td>
+                <button type="button" class="btn-raise-alert" (click)="openRaiseAlertModal(item)">
+                  <i class="ri-error-warning-line"></i> Raise Alert
+                </button>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Raise Alert Modal -->
+  <div class="sd-alert-backdrop" *ngIf="isAlertModalOpen" (click)="closeRaiseAlertModal()"></div>
+  <div class="sd-alert-modal" *ngIf="isAlertModalOpen && selectedAlertShipment">
+    <div class="sd-alert-modal-head">
+      <div>
+        <div class="sd-alert-eyebrow">ORIGIN-BASED ESCALATION</div>
+        <h5 class="sd-alert-modal-title">
+          <i class="ri-error-warning-line"></i> Raise Alert
+        </h5>
+        <div class="sd-alert-modal-sub">Urgent action will be routed to the concerned origin manager.</div>
+      </div>
+      <button type="button" class="sd-drawer-close" (click)="closeRaiseAlertModal()" title="Close">
+        <i class="ri-close-line"></i>
+      </button>
+    </div>
+
+    <div class="sd-alert-modal-body">
+      <div class="sd-alert-grid">
+        <div class="sd-alert-field">
+          <label>Waybill / AWB</label>
+          <input type="text" [value]="selectedAlertShipment.Waybill || '--'" readonly />
+        </div>
+        <div class="sd-alert-field">
+          <label>Customer</label>
+          <input type="text" [value]="selectedAlertShipment.CustomerName || drawerCustomerName || '--'" readonly />
+        </div>
+        <div class="sd-alert-field">
+          <label>Origin</label>
+          <input type="text" [value]="selectedAlertShipment.Origin || '--'" readonly />
+        </div>
+        <div class="sd-alert-field">
+          <label>Destination</label>
+          <input type="text" [value]="selectedAlertShipment.Destination || '--'" readonly />
+        </div>
+        <div class="sd-alert-field">
+          <label>Current Location</label>
+          <input type="text" [value]="selectedAlertShipment.CurrentLocation || '--'" readonly />
+        </div>
+        <div class="sd-alert-field">
+          <label>Raise as</label>
+          <select [(ngModel)]="selectedRaiseAs">
+            <option *ngFor="let opt of raiseAsOptions" [value]="opt">{{ opt }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sd-alert-notice">
+        <i class="ri-alert-line"></i>
+        <div>
+          <div class="notice-title">Origin manager route not found</div>
+          <div class="notice-sub">This Alert will be sent to the Administrator queue.</div>
+        </div>
+      </div>
+
+      <div class="sd-alert-field">
+        <label>Mandatory Remarks</label>
+        <textarea
+          rows="4"
+          [(ngModel)]="alertRemarks"
+          placeholder="Describe the urgent action required..."></textarea>
+      </div>
+    </div>
+
+    <div class="sd-alert-modal-footer">
+      <button type="button" class="btn-alert-cancel" (click)="closeRaiseAlertModal()">Cancel</button>
+      <button
+        type="button"
+        class="btn-alert-send"
+        [disabled]="!alertRemarks.trim()"
+        (click)="sendRaiseAlert()">
+        <i class="ri-send-plane-line"></i> Send Alert
+      </button>
+    </div>
+  </div>

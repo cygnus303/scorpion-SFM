@@ -1,21 +1,130 @@
 <div class="page active fade-in edd-risk-page">
+  <!-- Skeleton Loader for Cards -->
+  <ng-container *ngIf="isCardsLoading">
+    <div class="edd-cards-row">
+      <div
+        class="edd-stat-card"
+        *ngFor="let i of [1, 2, 3, 4, 5, 6, 7]"
+        style="border-color: #ececec; border-top-color: #ececec; background: #fff; cursor: default;">
+        <div class="skeleton" style="width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;"></div>
+        <div class="edd-card-body">
+          <div class="skeleton" style="width: 45%; height: 18px; border-radius: 4px;"></div>
+          <div class="skeleton" style="width: 80%; height: 11px; border-radius: 4px; margin-top: 5px;"></div>
+          <div class="skeleton" style="width: 65%; height: 9px; border-radius: 4px; margin-top: 4px;"></div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
   <!-- All 7 Risk Cards in 1 Line -->
+  <ng-container *ngIf="!isCardsLoading">
   <div class="edd-cards-row">
+    <!-- 1. 72+ hrs · Safe -->
     <div
-      class="edd-stat-card"
-      *ngFor="let card of riskCards"
-      [ngClass]="['theme-' + card.theme, selectedBracket === card.key ? 'is-selected' : '']"
-      (click)="toggleBracket(card.key)">
+      class="edd-stat-card theme-green"
+      [class.is-selected]="selectedBracket === 'next72Plus'"
+      (click)="toggleBracket('next72Plus')">
       <div class="edd-icon-box">
-        <i [class]="card.icon"></i>
+        <i class="ri-shield-check-line"></i>
       </div>
       <div class="edd-card-body">
-        <div class="edd-card-value">{{ card.count }}</div>
-        <div class="edd-card-title" [title]="card.title">{{ card.title }}</div>
-        <div class="edd-card-sub" [title]="card.subtitle">{{ card.subtitle }}</div>
+        <div class="edd-card-value">{{ eddSummary?.Safe_72Plus ?? 0 }}</div>
+        <div class="edd-card-title" title="72+ hrs · Safe">72+ hrs · Safe</div>
+        <div class="edd-card-sub" title="Click to view shipments">Click to view shipments</div>
+      </div>
+    </div>
+
+    <!-- 2. 48–72 hrs · Moderate -->
+    <div
+      class="edd-stat-card theme-blue"
+      [class.is-selected]="selectedBracket === 'next48To72'"
+      (click)="toggleBracket('next48To72')">
+      <div class="edd-icon-box">
+        <i class="ri-line-chart-line"></i>
+      </div>
+      <div class="edd-card-body">
+        <div class="edd-card-value">{{ eddSummary?.Moderate_48_72 ?? 0 }}</div>
+        <div class="edd-card-title" title="48–72 hrs · Moderate">48–72 hrs · Moderate</div>
+        <div class="edd-card-sub" title="Click to view shipments">Click to view shipments</div>
+      </div>
+    </div>
+
+    <!-- 3. 24–48 hrs · Attention -->
+    <div
+      class="edd-stat-card theme-amber"
+      [class.is-selected]="selectedBracket === 'next24To48'"
+      (click)="toggleBracket('next24To48')">
+      <div class="edd-icon-box">
+        <i class="ri-time-line"></i>
+      </div>
+      <div class="edd-card-body">
+        <div class="edd-card-value">{{ eddSummary?.Attention_24_48 ?? 0 }}</div>
+        <div class="edd-card-title" title="24–48 hrs · Attention">24–48 hrs · Attention</div>
+        <div class="edd-card-sub" title="Click to view shipments">Click to view shipments</div>
+      </div>
+    </div>
+
+    <!-- 4. 0–24 hrs · Focus -->
+    <div
+      class="edd-stat-card theme-orange"
+      [class.is-selected]="selectedBracket === 'next0To24'"
+      (click)="toggleBracket('next0To24')">
+      <div class="edd-icon-box">
+        <i class="ri-timer-line"></i>
+      </div>
+      <div class="edd-card-body">
+        <div class="edd-card-value">{{ eddSummary?.Focus_0_24 ?? 0 }}</div>
+        <div class="edd-card-title" title="0–24 hrs · Focus">0–24 hrs · Focus</div>
+        <div class="edd-card-sub" title="Click to view shipments">Click to view shipments</div>
+      </div>
+    </div>
+
+    <!-- 5. 0–24 hrs breached -->
+    <div
+      class="edd-stat-card theme-peach"
+      [class.is-selected]="selectedBracket === 'breached0To24'"
+      (click)="toggleBracket('breached0To24')">
+      <div class="edd-icon-box">
+        <i class="ri-alert-line"></i>
+      </div>
+      <div class="edd-card-body">
+        <div class="edd-card-value">{{ eddSummary?.Breached_0_24 ?? 0 }}</div>
+        <div class="edd-card-title" title="0–24 hrs breached">0–24 hrs breached</div>
+        <div class="edd-card-sub" title="Click to view shipments">Click to view shipments</div>
+      </div>
+    </div>
+
+    <!-- 6. 24–48 hrs overdue -->
+    <div
+      class="edd-stat-card theme-red"
+      [class.is-selected]="selectedBracket === 'breached24To48'"
+      (click)="toggleBracket('breached24To48')">
+      <div class="edd-icon-box">
+        <i class="ri-error-warning-line"></i>
+      </div>
+      <div class="edd-card-body">
+        <div class="edd-card-value">{{ eddSummary?.Overdue_24_48 ?? 0 }}</div>
+        <div class="edd-card-title" title="24–48 hrs overdue">24–48 hrs overdue</div>
+        <div class="edd-card-sub" title="Click to view shipments">Click to view shipments</div>
+      </div>
+    </div>
+
+    <!-- 7. 48+ hrs at risk -->
+    <div
+      class="edd-stat-card theme-rose"
+      [class.is-selected]="selectedBracket === 'breached48Plus'"
+      (click)="toggleBracket('breached48Plus')">
+      <div class="edd-icon-box">
+        <i class="ri-arrow-right-up-line"></i>
+      </div>
+      <div class="edd-card-body">
+        <div class="edd-card-value">{{ eddSummary?.AtRisk_48Plus ?? 0 }}</div>
+        <div class="edd-card-title" title="48+ hrs at risk">48+ hrs at risk</div>
+        <div class="edd-card-sub" title="Click to view shipments">Click to view shipments</div>
       </div>
     </div>
   </div>
+  </ng-container>
 
   <!-- Customer-wise EDD Risk Matrix Table -->
   <div class="edd-table-card">
@@ -57,34 +166,98 @@
         </thead>
 
         <tbody>
+          <tr *ngIf="isTableLoading">
+            <td colspan="9" style="text-align: center; padding: 36px;">
+              <div class="spinner-border spinner-border-sm text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+              <div style="font-size: 12px; color: #64748b; margin-top: 8px;">Loading customer data...</div>
+            </td>
+          </tr>
+
+          <tr *ngIf="!isTableLoading && customerRiskRows.length === 0">
+            <td colspan="9" style="text-align: center; padding: 36px; font-size: 12px; color: #94a3b8;">
+              No data found
+            </td>
+          </tr>
+
+          <ng-container *ngIf="!isTableLoading && customerRiskRows.length > 0">
           <tr *ngFor="let row of customerRiskRows">
             <td class="col-customer">{{ row.customerName }}</td>
             <td [class.col-highlight]="selectedBracket === 'next72Plus'">
-              <span class="count-box" [class.is-zero]="row.next72Plus === 0">{{ row.next72Plus }}</span>
+              <span
+                class="count-box"
+                [class.is-zero]="row.next72Plus === 0"
+                [class.is-clickable]="row.next72Plus > 0"
+                (click)="row.next72Plus > 0 && openShipmentsDrawer(row, 'EDD in Next 72+ Hours')">
+                {{ row.next72Plus }}
+              </span>
             </td>
             <td [class.col-highlight]="selectedBracket === 'next48To72'">
-              <span class="count-box" [class.is-zero]="row.next48To72 === 0">{{ row.next48To72 }}</span>
+              <span
+                class="count-box"
+                [class.is-zero]="row.next48To72 === 0"
+                [class.is-clickable]="row.next48To72 > 0"
+                (click)="row.next48To72 > 0 && openShipmentsDrawer(row, 'EDD in Next 48 to 72 Hours')">
+                {{ row.next48To72 }}
+              </span>
             </td>
             <td [class.col-highlight]="selectedBracket === 'next24To48'">
-              <span class="count-box" [class.is-zero]="row.next24To48 === 0">{{ row.next24To48 }}</span>
+              <span
+                class="count-box"
+                [class.is-zero]="row.next24To48 === 0"
+                [class.is-clickable]="row.next24To48 > 0"
+                (click)="row.next24To48 > 0 && openShipmentsDrawer(row, 'EDD in Next 24 to 48 Hours')">
+                {{ row.next24To48 }}
+              </span>
             </td>
             <td [class.col-highlight]="selectedBracket === 'next0To24'">
-              <span class="count-box" [class.is-zero]="row.next0To24 === 0">{{ row.next0To24 }}</span>
+              <span
+                class="count-box"
+                [class.is-zero]="row.next0To24 === 0"
+                [class.is-clickable]="row.next0To24 > 0"
+                (click)="row.next0To24 > 0 && openShipmentsDrawer(row, 'EDD in Next 0 to 24 Hours')">
+                {{ row.next0To24 }}
+              </span>
             </td>
             <td [class.col-highlight]="selectedBracket === 'breached0To24'">
-              <span class="count-box" [class.is-zero]="row.breached0To24 === 0">{{ row.breached0To24 }}</span>
+              <span
+                class="count-box"
+                [class.is-zero]="row.breached0To24 === 0"
+                [class.is-clickable]="row.breached0To24 > 0"
+                (click)="row.breached0To24 > 0 && openShipmentsDrawer(row, 'EDD Breached Up to 24 Hours')">
+                {{ row.breached0To24 }}
+              </span>
             </td>
             <td [class.col-highlight]="selectedBracket === 'breached24To48'">
-              <span class="count-box" [class.is-zero]="row.breached24To48 === 0">{{ row.breached24To48 }}</span>
+              <span
+                class="count-box"
+                [class.is-zero]="row.breached24To48 === 0"
+                [class.is-clickable]="row.breached24To48 > 0"
+                (click)="row.breached24To48 > 0 && openShipmentsDrawer(row, 'EDD Breached 24 to 48 Hours')">
+                {{ row.breached24To48 }}
+              </span>
             </td>
             <td [class.col-highlight]="selectedBracket === 'breached48Plus'">
-              <span class="count-box" [class.is-zero]="row.breached48Plus === 0">{{ row.breached48Plus }}</span>
+              <span
+                class="count-box"
+                [class.is-zero]="row.breached48Plus === 0"
+                [class.is-clickable]="row.breached48Plus > 0"
+                (click)="row.breached48Plus > 0 && openShipmentsDrawer(row, 'EDD Breached Above 48 Hours')">
+                {{ row.breached48Plus }}
+              </span>
             </td>
-            <td class="col-total">{{ row.totalUndelivered }}</td>
+            <td
+              class="col-total"
+              [class.is-clickable]="row.totalUndelivered > 0"
+              (click)="row.totalUndelivered > 0 && openShipmentsDrawer(row, 'Total Undelivered Shipments')">
+              {{ row.totalUndelivered }}
+            </td>
           </tr>
+          </ng-container>
         </tbody>
 
-        <tfoot>
+        <tfoot *ngIf="!isTableLoading && customerRiskRows.length > 0">
           <tr>
             <td class="col-customer">Total</td>
             <td>{{ totals.next72Plus }}</td>
@@ -103,5 +276,156 @@
 
   <div class="edd-footnote">
     EDD urgency is calculated from the shipment's remaining hours to EDD. Exact boundaries move into the more urgent bracket; only undelivered stock stages are included.
+  </div>
+</div>
+
+<!-- Shipments Slide-Over Drawer -->
+<div class="edd-drawer-backdrop" *ngIf="isDrawerOpen" (click)="closeDrawer()"></div>
+<div class="edd-drawer" *ngIf="isDrawerOpen">
+  <div class="edd-drawer-header">
+    <div>
+      <h5 class="edd-drawer-title">{{ drawerCustomerName }}</h5>
+      <div class="edd-drawer-sub">{{ drawerSubtitle }}</div>
+    </div>
+    <button type="button" class="edd-drawer-close" (click)="closeDrawer()" title="Close">
+      <i class="ri-close-line"></i>
+    </button>
+  </div>
+
+  <div class="edd-drawer-toolbar">
+    <span class="edd-shipment-pill">{{ filteredShipments.length }} shipments</span>
+    <div class="edd-drawer-search">
+      <input
+        type="text"
+        [(ngModel)]="shipmentSearchText"
+        placeholder="Search waybill, city, location..." />
+    </div>
+  </div>
+
+  <div class="edd-drawer-body">
+    <table class="edd-drawer-table">
+      <thead>
+        <tr>
+          <th>WAYBILL</th>
+          <th>ORIGIN</th>
+          <th>DESTINATION</th>
+          <th>CURRENT LOCATION</th>
+          <th>WEIGHT</th>
+          <th>AGE IN STAGE</th>
+          <th>TIME TO EDD</th>
+          <th>ACTIONS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="isShipmentsLoading">
+          <td colspan="8" class="edd-drawer-state">
+            <div class="spinner-border spinner-border-sm text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <div style="margin-top: 8px;">Loading shipments...</div>
+          </td>
+        </tr>
+
+        <tr *ngIf="!isShipmentsLoading && filteredShipments.length === 0">
+          <td colspan="8" class="edd-drawer-state">
+            No shipments found
+          </td>
+        </tr>
+
+        <ng-container *ngIf="!isShipmentsLoading && filteredShipments.length > 0">
+          <tr *ngFor="let item of filteredShipments">
+            <td class="col-waybill">{{ item.Waybill || '--' }}</td>
+            <td>{{ item.Origin || '--' }}</td>
+            <td>{{ item.Destination || '--' }}</td>
+            <td>{{ item.CurrentLocation || '--' }}</td>
+            <td>{{ formatWeight(item.WeightKg) }}</td>
+            <td>{{ formatAgeInStage(item) }}</td>
+            <td [class.text-overdue]="formatTimeToEdd(item.EDD).isOverdue">
+              {{ formatTimeToEdd(item.EDD).text }}
+            </td>
+            <td>
+              <button type="button" class="btn-raise-alert" (click)="openRaiseAlertModal(item)">
+                <i class="ri-error-warning-line"></i> Raise Alert
+              </button>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Raise Alert Modal -->
+<div class="edd-alert-backdrop" *ngIf="isAlertModalOpen" (click)="closeRaiseAlertModal()"></div>
+<div class="edd-alert-modal" *ngIf="isAlertModalOpen && selectedAlertShipment">
+  <div class="edd-alert-modal-head">
+    <div>
+      <div class="edd-alert-eyebrow">ORIGIN-BASED ESCALATION</div>
+      <h5 class="edd-alert-modal-title">
+        <i class="ri-error-warning-line"></i> Raise Alert
+      </h5>
+      <div class="edd-alert-modal-sub">Urgent action will be routed to the concerned origin manager.</div>
+    </div>
+    <button type="button" class="edd-drawer-close" (click)="closeRaiseAlertModal()" title="Close">
+      <i class="ri-close-line"></i>
+    </button>
+  </div>
+
+  <div class="edd-alert-modal-body">
+    <div class="edd-alert-grid">
+      <div class="edd-alert-field">
+        <label>Waybill / AWB</label>
+        <input type="text" [value]="selectedAlertShipment.Waybill || '--'" readonly />
+      </div>
+      <div class="edd-alert-field">
+        <label>Customer</label>
+        <input type="text" [value]="selectedAlertShipment.CustomerName || drawerCustomerName || '--'" readonly />
+      </div>
+      <div class="edd-alert-field">
+        <label>Origin</label>
+        <input type="text" [value]="selectedAlertShipment.Origin || '--'" readonly />
+      </div>
+      <div class="edd-alert-field">
+        <label>Destination</label>
+        <input type="text" [value]="selectedAlertShipment.Destination || '--'" readonly />
+      </div>
+      <div class="edd-alert-field">
+        <label>Current Location</label>
+        <input type="text" [value]="selectedAlertShipment.CurrentLocation || '--'" readonly />
+      </div>
+      <div class="edd-alert-field">
+        <label>Raise as</label>
+        <select [(ngModel)]="selectedRaiseAs">
+          <option *ngFor="let opt of raiseAsOptions" [value]="opt">{{ opt }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="edd-alert-notice">
+      <i class="ri-alert-line"></i>
+      <div>
+        <div class="notice-title">Origin manager route not found</div>
+        <div class="notice-sub">This Alert will be sent to the Administrator queue.</div>
+      </div>
+    </div>
+
+    <div class="edd-alert-field">
+      <label>Mandatory Remarks</label>
+      <textarea
+        rows="4"
+        [(ngModel)]="alertRemarks"
+        placeholder="Describe the urgent action required..."></textarea>
+    </div>
+  </div>
+
+  <div class="edd-alert-modal-footer">
+    <button type="button" class="btn-alert-cancel" (click)="closeRaiseAlertModal()">Cancel</button>
+    <button
+      type="button"
+      class="btn-alert-send"
+      [disabled]="!alertRemarks.trim()"
+      (click)="sendRaiseAlert()">
+      <i class="ri-send-plane-line"></i> Send Alert
+    </button>
   </div>
 </div>

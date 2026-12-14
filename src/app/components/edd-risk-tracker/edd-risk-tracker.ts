@@ -1,14 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-
-export interface EddRiskCard {
-  key: EddBracketKey;
-  title: string;
-  count: number;
-  subtitle: string;
-  icon: string;
-  theme: 'green' | 'blue' | 'amber' | 'orange' | 'peach' | 'red' | 'rose';
-}
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
+import { ExpenseGeneralService } from '../../shared/services/expense-general.service';
+import { SweetAlertService } from '../../shared/services/sweet-alert.service';
+import { CommonService } from '../../shared/services/common.service';
 
 export type EddBracketKey =
   | 'next72Plus'
@@ -20,6 +16,7 @@ export type EddBracketKey =
   | 'breached48Plus';
 
 export interface EddCustomerRow {
+  customerCode?: string;
   customerName: string;
   next72Plus: number;
   next48To72: number;
@@ -34,89 +31,62 @@ export interface EddCustomerRow {
 @Component({
   selector: 'app-edd-risk-tracker',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './edd-risk-tracker.html',
   styleUrl: './edd-risk-tracker.scss',
 })
-export class EddRiskTracker {
+export class EddRiskTracker implements OnInit, OnDestroy {
+  constructor(
+    public expenseGeneralService: ExpenseGeneralService,
+    public sweetAlertService: SweetAlertService,
+    public commonService:CommonService
+  ) {}
+
+  ngOnInit(): void {
+    this.getEddRiskCount();
+    this.getEddCustomerWiseData();
+  }
+
+  ngOnDestroy(): void {
+    if (this.eddCountSubscription) {
+      this.eddCountSubscription.unsubscribe();
+    }
+    if (this.customerWiseSubscription) {
+      this.customerWiseSubscription.unsubscribe();
+    }
+    if (this.shipmentsSubscription) {
+      this.shipmentsSubscription.unsubscribe();
+    }
+  }
+
   public selectedBracket: EddBracketKey | null = null;
+  public eddSummary: any = {};
+  public isCardsLoading: boolean = true;
+  public isTableLoading: boolean = true;
+  private eddCountSubscription?: Subscription;
+  private customerWiseSubscription?: Subscription;
+  private shipmentsSubscription?: Subscription;
 
-  public riskCards: EddRiskCard[] = [
-    {
-      key: 'next72Plus',
-      title: '72+ hrs · Safe',
-      count: 117,
-      subtitle: 'Click to view shipments',
-      icon: 'ri-shield-check-line',
-      theme: 'green',
-    },
-    {
-      key: 'next48To72',
-      title: '48–72 hrs · Moderate',
-      count: 47,
-      subtitle: 'Click to view shipments',
-      icon: 'ri-line-chart-line',
-      theme: 'blue',
-    },
-    {
-      key: 'next24To48',
-      title: '24–48 hrs · Attention',
-      count: 30,
-      subtitle: 'Click to view shipments',
-      icon: 'ri-time-line',
-      theme: 'amber',
-    },
-    {
-      key: 'next0To24',
-      title: '0–24 hrs · Focus',
-      count: 46,
-      subtitle: 'Click to view shipments',
-      icon: 'ri-timer-line',
-      theme: 'orange',
-    },
-    {
-      key: 'breached0To24',
-      title: '0–24 hrs breached',
-      count: 14,
-      subtitle: 'Click to view shipments',
-      icon: 'ri-alert-line',
-      theme: 'peach',
-    },
-    {
-      key: 'breached24To48',
-      title: '24–48 hrs overdue',
-      count: 0,
-      subtitle: 'Click to view shipments',
-      icon: 'ri-error-warning-line',
-      theme: 'red',
-    },
-    {
-      key: 'breached48Plus',
-      title: '48+ hrs at risk',
-      count: 0,
-      subtitle: 'Click to view shipments',
-      icon: 'ri-arrow-right-up-line',
-      theme: 'rose',
-    },
-  ];
+  // Shipments slide-over drawer state
+  public isDrawerOpen: boolean = false;
+  public isShipmentsLoading: boolean = false;
+  public drawerCustomerName: string = '';
+  public drawerSubtitle: string = '';
+  public shipmentSearchText: string = '';
+  public shipmentList: any[] = [];
 
-  public customerRiskRows: EddCustomerRow[] = [
-    { customerName: 'Bharat Textiles Ltd', next72Plus: 11, next48To72: 2, next24To48: 1, next0To24: 4, breached0To24: 2, breached24To48: 0, breached48Plus: 0, totalUndelivered: 20 },
-    { customerName: 'Coastal Marine Exports', next72Plus: 4, next48To72: 4, next24To48: 1, next0To24: 7, breached0To24: 0, breached24To48: 0, breached48Plus: 0, totalUndelivered: 16 },
-    { customerName: 'Deccan Pharma Distributors', next72Plus: 8, next48To72: 8, next24To48: 1, next0To24: 2, breached0To24: 3, breached24To48: 0, breached48Plus: 0, totalUndelivered: 22 },
-    { customerName: 'Ganesh Enterprises', next72Plus: 18, next48To72: 1, next24To48: 1, next0To24: 2, breached0To24: 0, breached24To48: 0, breached48Plus: 0, totalUndelivered: 22 },
-    { customerName: 'Ganga Auto Components', next72Plus: 10, next48To72: 4, next24To48: 2, next0To24: 3, breached0To24: 0, breached24To48: 0, breached48Plus: 0, totalUndelivered: 19 },
-    { customerName: 'Himalaya Foods International', next72Plus: 6, next48To72: 5, next24To48: 1, next0To24: 4, breached0To24: 0, breached24To48: 0, breached48Plus: 0, totalUndelivered: 16 },
-    { customerName: 'Kaveri Agro Exports', next72Plus: 7, next48To72: 1, next24To48: 4, next0To24: 3, breached0To24: 2, breached24To48: 0, breached48Plus: 0, totalUndelivered: 17 },
-    { customerName: 'Lotus Electronics Pvt Ltd', next72Plus: 7, next48To72: 2, next24To48: 4, next0To24: 2, breached0To24: 0, breached24To48: 0, breached48Plus: 0, totalUndelivered: 15 },
-    { customerName: 'Malabar Spices Co.', next72Plus: 8, next48To72: 0, next24To48: 3, next0To24: 4, breached0To24: 0, breached24To48: 0, breached48Plus: 0, totalUndelivered: 15 },
-    { customerName: 'Nandini Dairy Products', next72Plus: 5, next48To72: 2, next24To48: 3, next0To24: 4, breached0To24: 2, breached24To48: 0, breached48Plus: 0, totalUndelivered: 16 },
-    { customerName: 'Rajdhani Furnitures', next72Plus: 7, next48To72: 4, next24To48: 1, next0To24: 3, breached0To24: 1, breached24To48: 0, breached48Plus: 0, totalUndelivered: 16 },
-    { customerName: 'Shree Balaji Steels', next72Plus: 5, next48To72: 6, next24To48: 1, next0To24: 2, breached0To24: 0, breached24To48: 0, breached48Plus: 0, totalUndelivered: 14 },
-    { customerName: 'Sunrise Traders Pvt Ltd', next72Plus: 6, next48To72: 5, next24To48: 2, next0To24: 2, breached0To24: 1, breached24To48: 0, breached48Plus: 0, totalUndelivered: 16 },
-    { customerName: 'Vaishnavi Packaging Ind.', next72Plus: 8, next48To72: 1, next24To48: 1, next0To24: 2, breached0To24: 2, breached24To48: 0, breached48Plus: 0, totalUndelivered: 14 },
-    { customerName: 'Zenith Chemicals Ltd', next72Plus: 7, next48To72: 2, next24To48: 4, next0To24: 2, breached0To24: 1, breached24To48: 0, breached48Plus: 0, totalUndelivered: 16 },
+  // Raise Alert modal state
+  public isAlertModalOpen: boolean = false;
+  public selectedAlertShipment: any = null;
+  public raiseAsOptions: string[] = [
+    'Ananya Sharma · Customer Service',
+    'Reporting Officer · Operations',
+    'Administrator · Central Desk',
   ];
+  public selectedRaiseAs: string = 'Ananya Sharma · Customer Service';
+  public alertRemarks: string = '';
+
+  public customerRiskRows: EddCustomerRow[] = [];
 
   public get totals(): Record<EddBracketKey | 'totalUndelivered', number> {
     return this.customerRiskRows.reduce(
@@ -146,5 +116,190 @@ export class EddRiskTracker {
 
   public toggleBracket(key: EddBracketKey): void {
     this.selectedBracket = this.selectedBracket === key ? null : key;
+  }
+
+  getEddRiskCount(): void {
+    if (this.eddCountSubscription) {
+      this.eddCountSubscription.unsubscribe();
+    }
+
+    const payload = {
+      FilterJson: {
+        ReportId: '405',
+        UserId: this.commonService.globalFilters.UserID.toString(),
+      },
+    };
+
+    this.isCardsLoading = true;
+    this.eddCountSubscription = this.expenseGeneralService.getDynamicData(payload).subscribe({
+      next: (response: any) => {
+        this.isCardsLoading = false;
+        if (response && response.Table1 && response.Table1.length > 0) {
+          this.eddSummary = response.Table1[0];
+        } else {
+          this.sweetAlertService.error('No EDD risk data available');
+        }
+      },
+      error: (error: any) => {
+        this.isCardsLoading = false;
+        this.sweetAlertService.error(error?.error?.message || 'Failed to load EDD risk data');
+      },
+    });
+  }
+
+  getEddCustomerWiseData(): void {
+    if (this.customerWiseSubscription) {
+      this.customerWiseSubscription.unsubscribe();
+    }
+
+    const payload = {
+      FilterJson: {
+        ReportId: '405',
+        UserId: this.commonService.globalFilters.UserID.toString(),
+        QueryType: 'CustomerWise',
+      },
+    };
+
+    this.isTableLoading = true;
+    this.customerWiseSubscription = this.expenseGeneralService.getDynamicData(payload).subscribe({
+      next: (response: any) => {
+        this.isTableLoading = false;
+        if (response && response.Table1 && response.Table1.length > 0) {
+          this.customerRiskRows = response.Table1.map((item: any) => ({
+            customerCode: item.CustomerCode || '',
+            customerName: item.CustomerName || '--',
+            next72Plus: item.EddNext_72Plus ?? 0,
+            next48To72: item.EddNext_48_72 ?? 0,
+            next24To48: item.EddNext_24_48 ?? 0,
+            next0To24: item.EddNext_0_24 ?? 0,
+            breached0To24: item.EddBreached_0_24 ?? 0,
+            breached24To48: item.EddBreached_24_48 ?? 0,
+            breached48Plus: item.EddBreached_48Plus ?? 0,
+            totalUndelivered: item.TotalUndelivered ?? 0,
+          }));
+        } else {
+          this.customerRiskRows = [];
+        }
+      },
+      error: (error: any) => {
+        this.isTableLoading = false;
+        this.customerRiskRows = [];
+        this.sweetAlertService.error(error?.error?.message || 'Failed to load customer-wise EDD risk data');
+      },
+    });
+  }
+
+  public get filteredShipments(): any[] {
+    const q = this.shipmentSearchText.trim().toLowerCase();
+    if (!q) return this.shipmentList;
+    return this.shipmentList.filter(
+      (s) =>
+        (s.Waybill || '').toString().toLowerCase().includes(q) ||
+        (s.Origin || '').toString().toLowerCase().includes(q) ||
+        (s.Destination || '').toString().toLowerCase().includes(q) ||
+        (s.CurrentLocation || '').toString().toLowerCase().includes(q) ||
+        (s.StockType || '').toString().toLowerCase().includes(q)
+    );
+  }
+
+  public openShipmentsDrawer(row: EddCustomerRow, subtitle: string): void {
+    if (this.shipmentsSubscription) {
+      this.shipmentsSubscription.unsubscribe();
+    }
+
+    this.drawerCustomerName = row.customerName;
+    this.drawerSubtitle = subtitle;
+    this.shipmentSearchText = '';
+    this.shipmentList = [];
+    this.isDrawerOpen = true;
+    this.isShipmentsLoading = true;
+
+    const payload = {
+      FilterJson: {
+        ReportId: '405',
+        UserId: this.commonService.globalFilters.UserID.toString(),
+        QueryType: 'Shipments',
+        CustomerCode: row.customerCode || '',
+      },
+    };
+
+    this.shipmentsSubscription = this.expenseGeneralService.getDynamicData(payload).subscribe({
+      next: (response: any) => {
+        this.isShipmentsLoading = false;
+        this.shipmentList = response?.Table1 || [];
+      },
+      error: (error: any) => {
+        this.isShipmentsLoading = false;
+        this.shipmentList = [];
+        this.sweetAlertService.error(error?.error?.message || 'Failed to load shipments');
+      },
+    });
+  }
+
+  public closeDrawer(): void {
+    if (this.shipmentsSubscription) {
+      this.shipmentsSubscription.unsubscribe();
+    }
+    this.isDrawerOpen = false;
+  }
+
+  public openRaiseAlertModal(item: any): void {
+    this.selectedAlertShipment = item;
+    this.selectedRaiseAs = this.raiseAsOptions[0];
+    this.alertRemarks = '';
+    this.isAlertModalOpen = true;
+  }
+
+  public closeRaiseAlertModal(): void {
+    this.isAlertModalOpen = false;
+    this.selectedAlertShipment = null;
+    this.alertRemarks = '';
+  }
+
+  public sendRaiseAlert(): void {
+    const remarks = this.alertRemarks.trim();
+    if (!remarks || !this.selectedAlertShipment) return;
+
+    const waybill = this.selectedAlertShipment.Waybill || '';
+    this.closeRaiseAlertModal();
+    this.sweetAlertService.success(`Alert raised for Waybill ${waybill}.`);
+  }
+
+  public formatWeight(kg: any): string {
+    if (kg === null || kg === undefined) return '—';
+    return Number(kg).toLocaleString('en-IN') + ' kg';
+  }
+
+  public formatAgeInStage(item: any): string {
+    const hours = Number(item?.AgeInStageHours ?? 0);
+    const days = Number(item?.AgeInStageDays ?? 0);
+    if (hours >= 48 && days > 0) {
+      return `${days} days`;
+    }
+    return `${Math.round(hours)} hrs`;
+  }
+
+  public formatTimeToEdd(eddStr: string | null): { text: string; isOverdue: boolean } {
+    if (!eddStr) return { text: '—', isOverdue: false };
+    const eddTime = new Date(eddStr).getTime();
+    if (isNaN(eddTime)) return { text: '—', isOverdue: false };
+
+    const diffMs = eddTime - Date.now();
+    const diffHours = diffMs / (1000 * 60 * 60);
+    const absHours = Math.abs(diffHours);
+
+    if (diffMs >= 0) {
+      if (absHours < 24) {
+        return { text: `${Math.round(absHours)} hrs to EDD`, isOverdue: false };
+      }
+      const days = (absHours / 24).toFixed(1);
+      return { text: `${days} days to EDD`, isOverdue: false };
+    } else {
+      if (absHours < 24) {
+        return { text: `${Math.round(absHours)} hrs overdue`, isOverdue: true };
+      }
+      const days = (absHours / 24).toFixed(1);
+      return { text: `${days} days overdue`, isOverdue: true };
+    }
   }
 }

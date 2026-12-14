@@ -1,5 +1,4 @@
 import { Component, inject, PLATFORM_ID, OnInit, OnDestroy, ViewChild } from '@angular/core';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CommonService } from '../../../shared/services/common.service';
@@ -277,6 +276,10 @@ export class Header implements OnInit, OnDestroy {
       'payment': 'payment',
       'appointment-delivery': 'appointment-delivery',
       'my-customer': 'my-customer',
+      'csd-dashboard': 'csd-dashboard',
+      'service-desk': 'service-desk',
+      'edd-risk-tracker': 'edd-risk-tracker',
+      'alert-notification': 'alert-notification',
     };
 
     let menuKey = routeToMenuKey[cleanUrl];
