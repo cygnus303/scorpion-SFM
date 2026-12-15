@@ -1,4 +1,45 @@
 <div class="page active fade-in edd-risk-page">
+  <!-- Executive View Header Strip -->
+  <div class="edd-view-banner">
+    <div class="edd-view-left">
+      <div class="edd-view-icon">
+        <i class="ri-account-circle-line"></i>
+      </div>
+      <div>
+        <div class="edd-view-eyebrow">INDIVIDUAL EXECUTIVE VIEW</div>
+        <div class="edd-view-title">EDD Risk Tracker</div>
+      </div>
+    </div>
+    <div class="edd-view-right">
+      <span class="edd-meta-pill">Assigned customer portfolio</span>
+      <span class="edd-meta-pill">{{ eddSummary?.Customers ?? customerRiskRows.length }} customers</span>
+      <span class="edd-meta-pill">{{ eddSummary?.TotalUndelivered ?? totals.totalUndelivered }} active shipments</span>
+      <button
+        type="button"
+        class="edd-refresh-btn"
+        (click)="refreshEddRisk()">
+        <i class="ri-refresh-line" [class.edd-spin]="isCardsLoading || isTableLoading"></i>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- EDD Dashboard Header Card -->
+  <div class="edd-header-card">
+    <div class="edd-header-left">
+      <div class="edd-eyebrow">CUSTOMER-WISE SERVICE CONTROL</div>
+      <h4 class="edd-page-title">EDD Dashboard</h4>
+      <p class="edd-page-subtitle">
+        Undelivered Booking, Transhipment, and Delivery Stock grouped by estimated delivery urgency.
+      </p>
+    </div>
+    <div class="edd-header-right">
+      <div class="edd-as-on-label">As on date</div>
+      <div class="edd-as-on-date">{{ asOnDate | date: 'dd MMM yyyy' }}</div>
+      <div class="edd-as-on-count">{{ totals.totalUndelivered }} undelivered stock shipments</div>
+    </div>
+  </div>
+
   <!-- Skeleton Loader for Cards -->
   <ng-container *ngIf="isCardsLoading">
     <div class="edd-cards-row">
@@ -15,21 +56,6 @@
       </div>
     </div>
   </ng-container>
-  <!-- EDD Dashboard Header Card -->
-  <div class="edd-header-card">
-    <div class="edd-header-left">
-      <div class="edd-eyebrow">CUSTOMER-WISE SERVICE CONTROL</div>
-      <h4 class="edd-page-title">EDD Dashboard</h4>
-      <p class="edd-page-subtitle">
-        Undelivered Booking, Transhipment, and Delivery Stock grouped by estimated delivery urgency.
-      </p>
-    </div>
-    <div class="edd-header-right">
-      <div class="edd-as-on-label">As on date</div>
-      <div class="edd-as-on-date">{{ asOnDate | date: 'dd MMM yyyy' }}</div>
-      <div class="edd-as-on-count">{{ totals.totalUndelivered }} undelivered stock shipments</div>
-    </div>
-  </div>
 
   <!-- All 7 Risk Cards in 1 Line -->
   <ng-container *ngIf="!isCardsLoading">

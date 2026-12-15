@@ -1,4 +1,29 @@
 <div class="page active fade-in sd-page">
+  <!-- Executive View Header Strip -->
+  <div class="sd-view-banner">
+    <div class="sd-view-left">
+      <div class="sd-view-icon">
+        <i class="ri-account-circle-line"></i>
+      </div>
+      <div>
+        <div class="sd-view-eyebrow">INDIVIDUAL EXECUTIVE VIEW</div>
+        <div class="sd-view-title">Service Desk</div>
+      </div>
+    </div>
+    <div class="sd-view-right">
+      <span class="sd-meta-pill">Assigned customer portfolio</span>
+      <span class="sd-meta-pill">{{ serviceCount?.Customers ?? customerRows.length }} customers</span>
+      <span class="sd-meta-pill">{{ serviceCount?.ActiveShipments ?? 0 }} active shipments</span>
+      <button
+        type="button"
+        class="sd-refresh-btn"
+        (click)="refreshServiceDesk()">
+        <i class="ri-refresh-line" [class.sd-spin]="isCardsLoading || isTableLoading"></i>
+        Refresh
+      </button>
+    </div>
+  </div>
+
   <!-- Skeleton Loader for Cards -->
   <ng-container *ngIf="isCardsLoading">
     <div class="sd-cards-row">

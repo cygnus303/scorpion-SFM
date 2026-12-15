@@ -118,6 +118,11 @@ export class ServiceDesk implements OnInit, OnDestroy {
     this.selectedGroup = this.selectedGroup === key ? null : key;
   }
 
+  public refreshServiceDesk(): void {
+    this.getServiceCount();
+    this.getCustomerWiseData();
+  }
+
   getServiceCount(): void {
     if (this.serviceCountSubscription) {
       this.serviceCountSubscription.unsubscribe();
@@ -126,7 +131,7 @@ export class ServiceDesk implements OnInit, OnDestroy {
     const payload = {
       FilterJson: {
         "ReportId": '403',
-        "UserId": this.commonService.globalFilters.UserID.toString(),
+        "UserId": '3861',
         "QueryType":"Tiles"
       },
     };
@@ -156,7 +161,7 @@ export class ServiceDesk implements OnInit, OnDestroy {
     const payload = {
       FilterJson: {
         ReportId: '403',
-        UserId: this.commonService.globalFilters.UserID.toString(),
+        UserId: '3861',
         QueryType: 'CustomerWise',
       },
     };
@@ -251,7 +256,7 @@ export class ServiceDesk implements OnInit, OnDestroy {
     const payload: any = {
       FilterJson: {
         ReportId: '403',
-        UserId: this.commonService.globalFilters.UserID.toString(),
+        UserId: '3861',
         QueryType: 'SHIPMENTS',
         CustomerCode: row.customerCode || '',
         Section: section,

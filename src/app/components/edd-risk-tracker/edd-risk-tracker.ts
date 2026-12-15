@@ -119,6 +119,11 @@ export class EddRiskTracker implements OnInit, OnDestroy {
     this.selectedBracket = this.selectedBracket === key ? null : key;
   }
 
+  public refreshEddRisk(): void {
+    this.getEddRiskCount();
+    this.getEddCustomerWiseData();
+  }
+
   getEddRiskCount(): void {
     if (this.eddCountSubscription) {
       this.eddCountSubscription.unsubscribe();
@@ -127,7 +132,7 @@ export class EddRiskTracker implements OnInit, OnDestroy {
     const payload = {
       FilterJson: {
         ReportId: '405',
-        UserId: this.commonService.globalFilters.UserID.toString(),
+        UserId: '3861',
       },
     };
 
@@ -159,7 +164,7 @@ export class EddRiskTracker implements OnInit, OnDestroy {
     const payload = {
       FilterJson: {
         ReportId: '405',
-        UserId: this.commonService.globalFilters.UserID.toString(),
+        UserId: '3861',
         QueryType: 'CustomerWise',
       },
     };
@@ -221,7 +226,7 @@ export class EddRiskTracker implements OnInit, OnDestroy {
     const payload = {
       FilterJson: {
         ReportId: '405',
-        UserId: this.commonService.globalFilters.UserID.toString(),
+        UserId: '3861',
         QueryType: 'Shipments',
         CustomerCode: row.customerCode || '',
       },
