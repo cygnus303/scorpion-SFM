@@ -14,7 +14,10 @@
       <i class="ri-arrow-right-s-line csd-chevron"></i>
     </div>
 
-    <div class="csd-stat-card compact theme-green">
+    <div
+      class="csd-stat-card compact theme-green"
+      [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'SALES'"
+      (click)="getManagedCustomers('Detail', 'SALES')">
       <div class="csd-icon-box sm"><span class="rupee-symbol">₹</span></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ formatAmount(dashboardData?.TotalSales) }}</div>
@@ -26,7 +29,9 @@
       <i class="ri-arrow-right-s-line csd-chevron"></i>
     </div>
 
-    <div class="csd-stat-card compact theme-amber">
+    <div class="csd-stat-card compact theme-amber"
+    [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'OUTSTANDING'"
+      (click)="getManagedCustomers('Detail', 'OUTSTANDING')">
       <div class="csd-icon-box sm"><span class="rupee-symbol">₹</span></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ formatAmount(dashboardData?.TotalOutstanding) }}</div>
@@ -36,7 +41,10 @@
       <i class="ri-arrow-right-s-line csd-chevron"></i>
     </div>
 
-    <div class="csd-stat-card compact theme-green">
+    <div
+      class="csd-stat-card compact theme-green"
+      [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'ONTIME'"
+      (click)="getManagedCustomers('Detail', 'ONTIME')">
       <div class="csd-icon-box sm"><i class="ri-checkbox-circle-line"></i></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ dashboardData?.OnTimeDeliveries ?? 0 }}</div>
@@ -46,7 +54,10 @@
       <i class="ri-arrow-right-s-line csd-chevron"></i>
     </div>
 
-    <div class="csd-stat-card compact theme-orange">
+    <div
+      class="csd-stat-card compact theme-orange"
+      [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'LATE'"
+      (click)="getManagedCustomers('Detail', 'LATE')">
       <div class="csd-icon-box sm"><i class="ri-line-chart-line"></i></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ dashboardData?.LateDeliveries ?? 0 }}</div>
@@ -56,7 +67,9 @@
       <i class="ri-arrow-right-s-line csd-chevron"></i>
     </div>
 
-    <div class="csd-stat-card compact theme-blue">
+    <div class="csd-stat-card compact theme-blue"
+    [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'SLA'"
+      (click)="getManagedCustomers('Detail', 'SLA')">
       <div class="csd-icon-box sm"><i class="ri-focus-2-line"></i></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ (dashboardData?.SLAPercent ?? 0) | number: '1.1-1' }}%</div>
@@ -75,19 +88,27 @@
         <div class="csd-card-title">PRQ Status</div>
       </div>
       <div class="csd-mini-grid">
-        <div class="csd-mini-box">
+        <div class="csd-mini-box" 
+         [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'PRQ' && !activeResult"
+         (click)="getManagedCustomers('Detail', 'PRQ')">
           <div class="csd-mini-count">{{ dashboardData?.PrqGenerated ?? 0 }}</div>
           <div class="csd-mini-label">Generated</div>
         </div>
-        <div class="csd-mini-box">
+        <div class="csd-mini-box"
+         [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'PRQ' && activeResult === 'ASSIGNED'"
+         (click)="getManagedCustomers('Detail', 'PRQ', 'ASSIGNED')">
           <div class="csd-mini-count">{{ dashboardData?.PrqAssigned ?? 0 }}</div>
           <div class="csd-mini-label">Assigned</div>
         </div>
-        <div class="csd-mini-box">
+        <div class="csd-mini-box"
+         [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'PRQ' && activeResult === 'INPROGRESS'"
+         (click)="getManagedCustomers('Detail', 'PRQ', 'INPROGRESS')">
           <div class="csd-mini-count">{{ dashboardData?.PrqInProgress ?? 0 }}</div>
           <div class="csd-mini-label">In-Progress</div>
         </div>
-        <div class="csd-mini-box">
+        <div class="csd-mini-box"
+        [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'PRQ' && activeResult === 'CANCELLED'"
+         (click)="getManagedCustomers('Detail', 'PRQ', 'CANCELLED')">
           <div class="csd-mini-count">{{ dashboardData?.PrqCancelled ?? 0 }}</div>
           <div class="csd-mini-label">Cancelled</div>
         </div>
@@ -100,26 +121,41 @@
         <div class="csd-card-title">Appointment Deliveries</div>
       </div>
       <div class="csd-mini-grid">
-        <div class="csd-mini-box">
+        <div
+          class="csd-mini-box"
+          [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'APPOINTMENT' && activeDay === 'TODAY'"
+          (click)="getManagedCustomers('Detail', 'APPOINTMENT', '', 'TODAY')">
           <div class="csd-mini-count">{{ dashboardData?.ApptToday ?? 0 }}</div>
           <div class="csd-mini-label">Today</div>
         </div>
-        <div class="csd-mini-box">
+        <div
+          class="csd-mini-box"
+          [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'APPOINTMENT' && activeDay === 'TOMORROW'"
+          (click)="getManagedCustomers('Detail', 'APPOINTMENT', '', 'TOMORROW')">
           <div class="csd-mini-count">{{ dashboardData?.ApptTomorrow ?? 0 }}</div>
           <div class="csd-mini-label">Tomorrow</div>
         </div>
-        <div class="csd-mini-box">
+        <div
+          class="csd-mini-box"
+          [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'APPOINTMENT' && activeDay === 'DAYAFTER'"
+          (click)="getManagedCustomers('Detail', 'APPOINTMENT', '', 'DAYAFTER')">
           <div class="csd-mini-count">{{ dashboardData?.ApptDayAfter ?? 0 }}</div>
           <div class="csd-mini-label">Day After</div>
         </div>
-        <div class="csd-mini-box">
+        <div
+          class="csd-mini-box"
+          [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'APPOINTMENT' && activeDay === 'FAILED'"
+          (click)="getManagedCustomers('Detail', 'APPOINTMENT', '', 'FAILED')">
           <div class="csd-mini-count">{{ dashboardData?.ApptFailed ?? 0 }}</div>
           <div class="csd-mini-label">Failed</div>
         </div>
       </div>
     </div>
 
-    <div class="csd-stat-card theme-red">
+    <div
+      class="csd-stat-card theme-red"
+      [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'MEETINGS'"
+      (click)="getManagedCustomers('Detail', 'MEETINGS')">
       <div class="csd-icon-box"><i class="ri-phone-line"></i></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ dashboardData?.MeetingsHeld ?? 0 }}</div>
@@ -132,7 +168,10 @@
 
   <!-- Customer Communication Row -->
   <div class="csd-grid-4">
-    <div class="csd-stat-card theme-red">
+    <div
+      class="csd-stat-card theme-red"
+      [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'COMPLAINTS'"
+      (click)="getManagedCustomers('Detail', 'COMPLAINTS')">
       <div class="csd-icon-box"><i class="ri-chat-3-line"></i></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ dashboardData?.Complaints ?? 0 }}</div>
@@ -142,7 +181,10 @@
       <i class="ri-arrow-right-s-line csd-chevron"></i>
     </div>
 
-    <div class="csd-stat-card theme-red">
+    <div
+      class="csd-stat-card theme-red"
+      [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'ESCALATED'"
+      (click)="getManagedCustomers('Detail', 'ESCALATED')">
       <div class="csd-icon-box"><i class="ri-error-warning-line"></i></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ dashboardData?.EscalatedComplaints ?? 0 }}</div>
@@ -152,7 +194,10 @@
       <i class="ri-arrow-right-s-line csd-chevron"></i>
     </div>
 
-    <div class="csd-stat-card theme-blue">
+    <div
+      class="csd-stat-card theme-blue"
+      [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'ENQUIRY' && activeResult === 'OPEN'"
+      (click)="getManagedCustomers('Detail', 'ENQUIRY', 'OPEN')">
       <div class="csd-icon-box"><i class="ri-coupon-3-line"></i></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ dashboardData?.EnquiryTickets ?? 0 }}</div>
@@ -162,7 +207,10 @@
       <i class="ri-arrow-right-s-line csd-chevron"></i>
     </div>
 
-    <div class="csd-stat-card theme-amber">
+    <div
+      class="csd-stat-card theme-amber"
+      [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'NOTIFICATIONS'"
+      (click)="getManagedCustomers('Detail', 'NOTIFICATIONS')">
       <div class="csd-icon-box"><i class="ri-notification-3-line"></i></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ dashboardData?.UnreadTotal ?? 0 }}</div>
@@ -173,12 +221,44 @@
     </div>
   </div>
 
-  <!-- Managed Customers Detail Card (on No. of Customers click) -->
+  <!-- Detail Card (on summary card click) -->
   <div class="csd-sla-card" *ngIf="showManagedCustomers">
     <div class="csd-sla-header">
       <div>
-        <div class="csd-sla-eyebrow">CUSTOMER-WISE DETAIL</div>
-        <h5 class="csd-sla-title">Managed Customers</h5>
+        <div class="csd-sla-eyebrow" [ngSwitch]="activeCard">
+          <ng-container *ngSwitchCase="'SALES'">TARGET / TOTAL SALES DETAIL</ng-container>
+          <ng-container *ngSwitchCase="'OUTSTANDING'">OUTSTANDING DETAIL</ng-container>
+          <ng-container *ngSwitchCase="'ONTIME'">ON TIME / EARLY DETAIL</ng-container>
+          <ng-container *ngSwitchCase="'LATE'">LATE DELIVERIES DETAIL</ng-container>
+          <ng-container *ngSwitchCase="'SLA'">SLA % DETAIL</ng-container>
+          <ng-container *ngSwitchCase="'PRQ'">PRQ DETAIL</ng-container>
+          <ng-container *ngSwitchCase="'APPOINTMENT'">APPOINTMENT DELIVERIES DETAIL</ng-container>
+          <ng-container *ngSwitchCase="'MEETINGS'">MEETINGS DETAIL</ng-container>
+          <ng-container *ngSwitchCase="'COMPLAINTS'">COMPLAINTS DETAIL</ng-container>
+          <ng-container *ngSwitchCase="'ESCALATED'">ESCALATED COMPLAINTS DETAIL</ng-container>
+          <ng-container *ngSwitchCase="'ENQUIRY'">ENQUIRY TICKETS DETAIL</ng-container>
+          <ng-container *ngSwitchCase="'NOTIFICATIONS'">NOTIFICATIONS DETAIL</ng-container>
+          <ng-container *ngSwitchDefault>CUSTOMER-WISE DETAIL</ng-container>
+        </div>
+        <h5 class="csd-sla-title" [ngSwitch]="activeCard">
+          <ng-container *ngSwitchCase="'SALES'">Target / Total Sales</ng-container>
+          <ng-container *ngSwitchCase="'OUTSTANDING'">Total Outstanding</ng-container>
+          <ng-container *ngSwitchCase="'ONTIME'">On Time / Early Deliveries</ng-container>
+          <ng-container *ngSwitchCase="'LATE'">Late Deliveries</ng-container>
+          <ng-container *ngSwitchCase="'SLA'">SLA %</ng-container>
+          <ng-container *ngSwitchCase="'PRQ'">
+            {{ activeResult === 'CANCELLED' ? 'Cancelled PRQ' : activeResult === 'ASSIGNED' ? 'Assigned PRQ' : activeResult === 'INPROGRESS' ? 'In-Progress PRQ' : 'PRQ Generated' }}
+          </ng-container>
+          <ng-container *ngSwitchCase="'APPOINTMENT'">
+            Appointment Deliveries ({{ activeDay === 'TODAY' ? 'Today' : activeDay === 'TOMORROW' ? 'Tomorrow' : activeDay === 'DAYAFTER' ? 'Day After' : 'Failed' }})
+          </ng-container>
+          <ng-container *ngSwitchCase="'MEETINGS'">Meetings Held</ng-container>
+          <ng-container *ngSwitchCase="'COMPLAINTS'">Complaints</ng-container>
+          <ng-container *ngSwitchCase="'ESCALATED'">Escalated Complaints</ng-container>
+          <ng-container *ngSwitchCase="'ENQUIRY'">Open Enquiry Tickets</ng-container>
+          <ng-container *ngSwitchCase="'NOTIFICATIONS'">Unread Alerts &amp; Notifications</ng-container>
+          <ng-container *ngSwitchDefault>Managed Customers</ng-container>
+        </h5>
       </div>
       <button type="button" class="csd-close-btn" (click)="closeManagedCustomers()">
         <i class="ri-close-line"></i> Close
@@ -186,7 +266,7 @@
     </div>
 
     <div class="csd-sla-table-wrap no-top-border">
-      <table class="csd-sla-table">
+      <table class="csd-sla-table" *ngIf="activeQueryType === 'CustomerWise'; else detailTableTpl">
         <thead>
           <tr>
             <th>CUSTOMER NAME</th>
@@ -222,10 +302,53 @@
           </ng-container>
         </tbody>
       </table>
+
+      <ng-template #detailTableTpl>
+        <table class="csd-sla-table">
+          <thead *ngIf="detailColumns.length > 0">
+            <tr>
+              <th *ngFor="let col of detailColumns">{{ col }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="isCustomersLoading">
+              <td [attr.colspan]="detailColumns.length || 1" class="py-5 text-center">
+                <div class="spinner-border text-danger" role="status" style="width: 2rem; height: 2rem;">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+                <div class="mt-2 text-muted small">Loading details...</div>
+              </td>
+            </tr>
+            <ng-container *ngIf="!isCustomersLoading">
+              <tr *ngIf="managedCustomersList.length === 0">
+                <td [attr.colspan]="detailColumns.length || 1" class="text-center py-4 text-muted">No records found</td>
+              </tr>
+              <tr *ngFor="let row of managedCustomersList">
+                <td *ngFor="let col of detailColumns">{{ row[col] ?? '-' }}</td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </ng-template>
     </div>
 
     <div class="csd-table-footer" *ngIf="!isCustomersLoading">
-      Total Customers: <strong>{{ managedCustomersList.length }}</strong>
+      <ng-container [ngSwitch]="activeCard">
+        <ng-container *ngSwitchCase="'SALES'">Total Sales Records:</ng-container>
+        <ng-container *ngSwitchCase="'OUTSTANDING'">Total Outstanding Records:</ng-container>
+        <ng-container *ngSwitchCase="'ONTIME'">Total On Time / Early:</ng-container>
+        <ng-container *ngSwitchCase="'LATE'">Total Late Deliveries:</ng-container>
+        <ng-container *ngSwitchCase="'SLA'">Total SLA Records:</ng-container>
+        <ng-container *ngSwitchCase="'PRQ'">Total PRQ:</ng-container>
+        <ng-container *ngSwitchCase="'APPOINTMENT'">Total Appointments:</ng-container>
+        <ng-container *ngSwitchCase="'MEETINGS'">Total Meetings:</ng-container>
+        <ng-container *ngSwitchCase="'COMPLAINTS'">Total Complaints:</ng-container>
+        <ng-container *ngSwitchCase="'ESCALATED'">Total Escalated Complaints:</ng-container>
+        <ng-container *ngSwitchCase="'ENQUIRY'">Total Enquiry Tickets:</ng-container>
+        <ng-container *ngSwitchCase="'NOTIFICATIONS'">Total Notifications:</ng-container>
+        <ng-container *ngSwitchDefault>Total Customers:</ng-container>
+      </ng-container>
+      <strong>{{ managedCustomersList.length }}</strong>
     </div>
   </div>
 </div>

@@ -17,6 +17,9 @@ export class CsdDashboard implements OnInit, OnDestroy {
   public isLoading: boolean = false;
   public showManagedCustomers: boolean = false;
   public activeQueryType: string = '';
+  public activeCard: string = '';
+  public activeResult: string = '';
+  public activeDay: string = '';
   public managedCustomersList: any[] = [];
   public isCustomersLoading: boolean = false;
   private destroy$ = new Subject<void>();
@@ -32,6 +35,9 @@ export class CsdDashboard implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.commonService.filterChanged$.pipe(takeUntil(this.destroy$)).subscribe(() => {
       this.getDashboardData();
+      if (this.showManagedCustomers) {
+        this.getManagedCustomers(this.activeQueryType, this.activeCard, this.activeResult, this.activeDay);
+      }
     });
   }
 
@@ -82,25 +88,46 @@ export class CsdDashboard implements OnInit, OnDestroy {
   closeManagedCustomers() {
     this.showManagedCustomers = false;
     this.activeQueryType = '';
+    this.activeCard = '';
+    this.activeResult = '';
+    this.activeDay = '';
   }
 
-  getManagedCustomers(queryType: string = 'CustomerWise') {
+  get detailColumns(): string[] {
+    return this.managedCustomersList.length > 0 ? Object.keys(this.managedCustomersList[0]) : [];
+  }
+
+  getManagedCustomers(queryType: string = 'CustomerWise', card: string = '', result: string = '', day: string = '') {
     this.showManagedCustomers = true;
     this.activeQueryType = queryType;
+    this.activeCard = card;
+    this.activeResult = result;
+    this.activeDay = day;
+    const filterJson: any = {
+      ReportId: '404',
+      FromDate: this.formatDate(this.commonService.globalFilters.startDate),
+      ToDate: this.formatDate(this.commonService.globalFilters.endDate),
+      UserId: (this.commonService.globalFilters.UserID || this.identityService.getLoggedUserId() || '').toString(),
+      Period: 'CUSTOM',
+      AsOnDate: new Date().toISOString().split('T')[0],
+      QueryType: queryType,
+    };
+    if (card) {
+      filterJson.Card = card;
+    }
+    if (result) {
+      filterJson.Result = result;
+    }
+    if (day) {
+      filterJson.Day = day;
+    }
     const payload = {
-      FilterJson: {
-        ReportId: '404',
-        FromDate: this.formatDate(this.commonService.globalFilters.startDate),
-        ToDate: this.formatDate(this.commonService.globalFilters.endDate),
-        UserId: (this.commonService.globalFilters.UserID || this.identityService.getLoggedUserId() || '').toString(),
-        Period: 'CUSTOM',
-        AsOnDate: new Date().toISOString().split('T')[0],
-        QueryType: queryType,
-      },
+      FilterJson: filterJson,
     };
 
     if (this.customersSubscription) {this.customersSubscription.unsubscribe()}
 
+    this.managedCustomersList = [];
     this.isCustomersLoading = true;
     this.customersSubscription = this.expenseGeneralService.getDynamicData(payload).subscribe({
       next: (res: any) => {

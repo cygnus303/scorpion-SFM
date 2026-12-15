@@ -187,6 +187,17 @@
   border-radius: 8px;
   padding: 7px 8px;
   text-align: left;
+  cursor: pointer;
+  transition: box-shadow 0.16s ease, border-color 0.16s ease;
+
+  &:hover {
+    border-color: var(--card-top);
+  }
+
+  &.is-selected {
+    border-color: var(--card-top);
+    box-shadow: 0 0 0 2px var(--card-top);
+  }
 }
 
 .csd-mini-count {
