@@ -61,6 +61,7 @@ export class EddRiskTracker implements OnInit, OnDestroy {
 
   public selectedBracket: EddBracketKey | null = null;
   public eddSummary: any = {};
+  public asOnDate: Date | string = new Date();
   public isCardsLoading: boolean = true;
   public isTableLoading: boolean = true;
   private eddCountSubscription?: Subscription;
@@ -136,6 +137,9 @@ export class EddRiskTracker implements OnInit, OnDestroy {
         this.isCardsLoading = false;
         if (response && response.Table1 && response.Table1.length > 0) {
           this.eddSummary = response.Table1[0];
+          if (this.eddSummary?.AsOnDate) {
+            this.asOnDate = this.eddSummary.AsOnDate;
+          }
         } else {
           this.sweetAlertService.error('No EDD risk data available');
         }
