@@ -752,8 +752,8 @@ export class AddPrqPopup {
     });
   }
 
-  getFleetType(searchText: string | null = null) {
-    this.expenseGeneralService.getGeneralMaster(searchText, 'FTLTYP').subscribe({
+  getFleetType(searchText: string | null = '') {
+    this.expenseGeneralService.getGeneralMaster(searchText ?? '', 'FTLTYP').subscribe({
       next: (response: any) => {
         if (response) {
           this.fleetTypeData = response.data;

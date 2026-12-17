@@ -162,7 +162,7 @@ export class AddPrq {
 
   if (type === 'FTL') {
     this.getProductType(null);
-    this.getFleetType(null);
+    this.getFleetType('');
       // Required validators for FTL
     this.prqForm.get('fleetType')?.setValidators([Validators.required]);
     this.prqForm.get('expMargin')?.setValidators([Validators.required]);
@@ -286,8 +286,9 @@ export class AddPrq {
     });
   }
 
-  getFleetType(searchText: string | null = null) {
-    this.expenseGeneralService.getGeneralMaster(searchText, 'FTLTYP').subscribe({
+  getFleetType(searchText: string | null = '') {
+    debugger
+    this.expenseGeneralService.getGeneralMaster(searchText ?? '', 'FTLTYP').subscribe({
       next: (response: any) => {
         if (response) {
           this.fleetTypeData = response.data;
