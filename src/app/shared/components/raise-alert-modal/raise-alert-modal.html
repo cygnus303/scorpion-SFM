@@ -1,0 +1,98 @@
+<div class="common-alert-backdrop" *ngIf="isOpen"></div>
+<div class="common-alert-modal" *ngIf="isOpen && selectedShipment">
+  <div class="common-alert-modal-head">
+    <div>
+      <div class="common-alert-eyebrow">ORIGIN-BASED ESCALATION</div>
+      <h5 class="common-alert-modal-title">
+        <i class="ri-error-warning-line"></i> Raise Alert
+      </h5>
+      <div class="common-alert-modal-sub">Urgent action will be routed to the concerned origin manager.</div>
+    </div>
+    <button type="button" class="common-alert-close" (click)="close()" title="Close">
+      <i class="ri-close-line"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="alertForm" (ngSubmit)="sendAlert()">
+    <div class="common-alert-modal-body">
+      <div class="common-alert-grid">
+        <div class="common-alert-field">
+          <label>Waybill / AWB</label>
+          <input type="text" formControlName="waybill" readonly />
+        </div>
+        <div class="common-alert-field">
+          <label>Customer</label>
+          <input type="text" formControlName="customerName" readonly />
+        </div>
+        <div class="common-alert-field">
+          <label>Origin</label>
+          <input type="text" formControlName="origin" readonly />
+        </div>
+        <div class="common-alert-field">
+          <label>Destination</label>
+          <input type="text" formControlName="destination" readonly />
+        </div>
+        <div class="common-alert-field">
+          <label>Current Location</label>
+          <input type="text" formControlName="currentLocation" readonly />
+        </div>
+        <div class="common-alert-field">
+          <label>Raise as <span class="req">*</span></label>
+          <ng-select
+            [items]="raiseAsList"
+            bindLabel="Name"
+            bindValue="UserId"
+            formControlName="raiseAs"
+            [loading]="isRaiseAsLoading"
+            [searchable]="true"
+            [clearable]="true"
+            placeholder="Select Raise as"
+            class="custom-ng-select clear-icon">
+          </ng-select>
+          <div class="field-error" *ngIf="alertForm.get('raiseAs')?.invalid && alertForm.get('raiseAs')?.touched">
+            Please select Raise as
+          </div>
+        </div>
+      </div>
+
+      <div class="common-alert-notice">
+        <i class="ri-alert-line"></i>
+        <div>
+          <div class="notice-title">Origin manager route not found</div>
+          <div class="notice-sub">This Alert will be sent to the Administrator queue.</div>
+        </div>
+      </div>
+
+      <div class="common-alert-field">
+        <label>Mandatory Remarks <span class="req">*</span></label>
+        <textarea
+          rows="4"
+          formControlName="remarks"
+          placeholder="Describe the urgent action required..."></textarea>
+        <div class="field-error" *ngIf="alertForm.get('remarks')?.invalid && alertForm.get('remarks')?.touched">
+          Remarks is required
+        </div>
+      </div>
+
+      <div class="common-alert-notice" *ngIf="apiErrorMsg">
+        <i class="ri-error-warning-line"></i>
+        <div>
+          <div class="notice-title">Error</div>
+          <div class="notice-sub">{{ apiErrorMsg }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="common-alert-modal-footer">
+      <button type="button" class="btn-alert-cancel" [disabled]="isSubmitting" (click)="close()">Cancel</button>
+      <button
+        type="submit"
+        class="btn-alert-send"
+        [disabled]="alertForm.invalid || isSubmitting">
+        <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+        <i *ngIf="!isSubmitting" class="ri-send-plane-line"></i>
+        {{ isSubmitting ? 'Sending...' : 'Send Alert' }}
+      </button>
+    </div>
+  </form>
+</div>

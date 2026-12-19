@@ -1,4 +1,38 @@
 <div class="page active fade-in alert-page">
+  <!-- Top Header Banner with VIEWING AS Dropdown -->
+  <div class="alert-card alert-header-card">
+    <div class="alert-header-left">
+      <div class="alert-eyebrow">TWO-WAY OPERATIONS COMMUNICATION</div>
+      <h4 class="alert-main-title">Alerts &amp; Notifications</h4>
+      <div class="alert-main-sub">
+        Route urgent action and operational messages using the shipment Waybill Number.
+      </div>
+    </div>
+    <!-- <div class="alert-viewing-box">
+      <label class="viewing-label">VIEWING AS</label>
+      <select class="field-input viewing-select" [(ngModel)]="selectedViewer" (change)="onViewerChange()">
+        <option *ngFor="let viewer of viewerOptions" [value]="viewer">{{ viewer }}</option>
+      </select>
+    </div> -->
+  </div>
+
+  <!-- Error Route Banner -->
+  <div class="alert-error-banner" *ngIf="routeErrorMessage">
+    <i class="ri-error-warning-line"></i>
+    <span>{{ routeErrorMessage }}</span>
+  </div>
+
+  <!-- Success Route Banner -->
+  <div class="alert-route-banner" *ngIf="routeSuccessMessage">
+    <div class="route-banner-left">
+      <i class="ri-checkbox-circle-line"></i>
+      <span>{{ routeSuccessMessage }}</span>
+    </div>
+    <button type="button" class="route-banner-close" (click)="routeSuccessMessage = ''" title="Dismiss">
+      <i class="ri-close-line"></i>
+    </button>
+  </div>
+
   <!-- Top 2-Column Row -->
   <div class="alert-top-grid">
     <!-- Left Card: Create Message -->
@@ -8,49 +42,65 @@
           <div class="alert-eyebrow">CREATE MESSAGE</div>
           <h5 class="alert-title">Send an Alert or Notification</h5>
         </div>
-        <span class="priority-badge" [class.is-standard]="messageType === 'Notification'">
-          <i [class]="messageType === 'Alert' ? 'ri-shield-line' : 'ri-notification-3-line'"></i>
-          {{ messageType === 'Alert' ? 'Urgent priority' : 'Standard priority' }}
+        <span class="priority-badge" [class.is-standard]="routeForm.get('messageType')?.value === 'N'">
+          <i [class]="routeForm.get('messageType')?.value === 'A' ? 'ri-shield-line' : 'ri-notification-3-line'"></i>
+          {{ routeForm.get('messageType')?.value === 'A' ? 'Urgent priority' : 'Standard priority' }}
         </span>
       </div>
 
-      <div class="alert-form-body">
+      <form class="alert-form-body" [formGroup]="routeForm" (ngSubmit)="routeMessage()">
         <div class="form-field">
-          <label class="field-label">Waybill / AWB Number</label>
+          <label class="field-label">Waybill / AWB Number <span class="req">*</span></label>
           <input
             type="text"
             class="field-input"
-            [(ngModel)]="waybillNumber"
+            formControlName="waybillNumber"
             placeholder="e.g. WB000001" />
+          <div class="field-error" *ngIf="routeForm.get('waybillNumber')?.invalid && routeForm.get('waybillNumber')?.touched">
+            Waybill / AWB Number is required
+          </div>
         </div>
 
         <div class="form-field">
-          <label class="field-label">Message Type</label>
-          <select class="field-input field-select" [(ngModel)]="messageType">
-            <option value="Alert">Alert · Urgent action required</option>
-            <option value="Notification">Notification · General update</option>
-          </select>
+          <label class="field-label">Message Type <span class="req">*</span></label>
+          <ng-select
+            class="custom-ng-select"
+            [items]="messageTypeOptions"
+            bindLabel="label"
+            bindValue="value"
+            formControlName="messageType"
+            [searchable]="true"
+            [clearable]="false"
+            placeholder="Select Message Type">
+          </ng-select>
+          <div class="field-error" *ngIf="routeForm.get('messageType')?.invalid && routeForm.get('messageType')?.touched">
+            Message Type is required
+          </div>
         </div>
 
         <div class="form-field">
-          <label class="field-label">Mandatory Remarks</label>
+          <label class="field-label">Mandatory Remarks <span class="req">*</span></label>
           <textarea
             class="field-input field-textarea"
             rows="4"
-            [(ngModel)]="remarks"
+            formControlName="remarks"
             placeholder="Describe the action or information required..."></textarea>
+          <div class="field-error" *ngIf="routeForm.get('remarks')?.invalid && routeForm.get('remarks')?.touched">
+            Remarks is required
+          </div>
         </div>
 
         <div class="form-actions">
           <button
-            type="button"
+            type="submit"
             class="btn-route-msg"
-            [disabled]="!waybillNumber.trim() || !remarks.trim()"
-            (click)="routeMessage()">
-            <i class="ri-send-plane-line"></i> Route Message
+            [disabled]="routeForm.invalid || isSubmitting">
+            <i *ngIf="!isSubmitting" class="ri-send-plane-line"></i>
+            <i *ngIf="isSubmitting" class="ri-loader-4-line ri-spin"></i>
+            {{ isSubmitting ? 'Routing...' : 'Route Message' }}
           </button>
         </div>
-      </div>
+      </form>
     </div>
 
     <!-- Right Card: Inbox & Conversations -->
@@ -62,8 +112,13 @@
         </div>
         <div class="inbox-head-actions">
           <span class="unread-pill">{{ unreadCount }} unread</span>
-          <button type="button" class="btn-icon-refresh" (click)="refreshInbox()" title="Refresh">
-            <i class="ri-refresh-line"></i>
+          <button
+            type="button"
+            class="btn-icon-refresh"
+            [disabled]="isInboxLoading"
+            (click)="refreshInbox()"
+            title="Refresh">
+            <i class="ri-refresh-line" [class.ri-spin]="isInboxLoading"></i>
           </button>
         </div>
       </div>
@@ -74,36 +129,43 @@
           <input
             type="text"
             [(ngModel)]="searchTerm"
+            (input)="onSearch()"
             placeholder="Search AWB, customer, type, status..." />
         </div>
       </div>
 
       <div class="inbox-list">
-        <div
-          class="inbox-item"
-          *ngFor="let conv of filteredConversations"
-          [class.is-active]="selectedConversation?.id === conv.id"
-          (click)="selectConversation(conv)">
-          <div class="inbox-item-icon" [class.is-notif]="conv.messageType === 'Notification'">
-            <i [class]="conv.messageType === 'Alert' ? 'ri-shield-line' : 'ri-notification-3-line'"></i>
-          </div>
-          <div class="inbox-item-meta">
-            <div class="inbox-awb">{{ conv.awbNo }}</div>
-            <div class="inbox-customer">{{ conv.customerName }}</div>
-            <div class="inbox-time">{{ conv.timestamp }}</div>
-          </div>
-          <span
-            class="status-pill"
-            [class.status-open]="conv.status === 'Open'"
-            [class.status-replied]="conv.status === 'Replied'"
-            [class.status-closed]="conv.status === 'Closed'">
-            {{ conv.status }}
-          </span>
+        <div *ngIf="isInboxLoading" class="inbox-empty">
+          <i class="ri-loader-4-line ri-spin"></i> Loading conversations...
         </div>
 
-        <div *ngIf="filteredConversations.length === 0" class="inbox-empty">
-          No conversations found.
-        </div>
+        <ng-container *ngIf="!isInboxLoading">
+          <div
+            class="inbox-item"
+            *ngFor="let item of filteredInboxList"
+            [class.is-active]="selectedConversation?.AlertID === item.AlertID"
+            (click)="selectConversation(item)">
+            <div class="inbox-item-icon" [class.is-notif]="item.MsgFlag === 'N'">
+              <i [class]="item.MsgFlag === 'N' ? 'ri-notification-3-line' : 'ri-shield-line'"></i>
+            </div>
+            <div class="inbox-item-meta">
+              <div class="inbox-awb">{{ item.DocketNo }}</div>
+              <div class="inbox-customer">{{ item.CustomerName }}</div>
+              <div class="inbox-time">{{ item.CreatedDate | date: 'dd MMM yyyy, hh:mm a' }}</div>
+            </div>
+            <span
+              class="status-pill"
+              [class.status-open]="(item.Status || '').toUpperCase() === 'OPEN'"
+              [class.status-replied]="(item.Status || '').toUpperCase() === 'REPLIED'"
+              [class.status-closed]="(item.Status || '').toUpperCase() === 'CLOSED'">
+              {{ item.Status | titlecase }}
+            </span>
+          </div>
+
+          <div *ngIf="filteredInboxList.length === 0" class="inbox-empty">
+            No conversations found.
+          </div>
+        </ng-container>
       </div>
     </div>
   </div>
@@ -113,18 +175,18 @@
     <div class="alert-card-head">
       <div>
         <div class="alert-eyebrow">AWB CONVERSATION</div>
-        <h5 class="alert-title">{{ selectedConversation.awbNo }}</h5>
+        <h5 class="alert-title">{{ selectedConversation.DocketNo }}</h5>
         <div class="conv-subtitle">
-          {{ selectedConversation.customerName }} · {{ selectedConversation.typeLabel }}
+          {{ selectedConversation.CustomerName }} · {{ selectedConversation.MsgFlag === 'N' ? 'Notification' : 'Urgent Alert' }}
         </div>
       </div>
       <div class="conv-head-actions">
         <span
           class="status-pill"
-          [class.status-open]="selectedConversation.status === 'Open'"
-          [class.status-replied]="selectedConversation.status === 'Replied'"
-          [class.status-closed]="selectedConversation.status === 'Closed'">
-          {{ selectedConversation.status }}
+          [class.status-open]="(selectedConversation.Status || '').toUpperCase() === 'OPEN'"
+          [class.status-replied]="(selectedConversation.Status || '').toUpperCase() === 'REPLIED'"
+          [class.status-closed]="(selectedConversation.Status || '').toUpperCase() === 'CLOSED'">
+          {{ selectedConversation.Status | titlecase }}
         </span>
         <button type="button" class="btn-close-conv" (click)="closeConversation()">
           <i class="ri-close-line"></i> Close
@@ -138,13 +200,28 @@
     </div>
 
     <div class="conv-thread-area">
-      <div class="conv-message-card" *ngFor="let msg of selectedConversation.messages">
-        <div class="msg-meta">
-          <span class="msg-sender">{{ msg.sender }}</span>
-          <span class="msg-info">{{ msg.role }} · {{ msg.timestamp }}</span>
-        </div>
-        <div class="msg-body">{{ msg.text }}</div>
+      <div *ngIf="isHistoryLoading" class="inbox-empty">
+        <i class="ri-loader-4-line ri-spin"></i> Loading history...
       </div>
+
+      <ng-container *ngIf="!isHistoryLoading">
+        <div
+          class="conv-message-card"
+          *ngFor="let msg of conversationHistory"
+          [class.is-mine]="msg.IsMine">
+          <div class="msg-meta">
+            <span class="msg-sender">{{ msg.SenderName }}</span>
+            <span class="msg-info">
+              {{ msg.SenderBranch }} · {{ msg.SentOn | date: 'dd MMM yyyy, hh:mm a' }}
+            </span>
+          </div>
+          <div class="msg-body">{{ msg.Message }}</div>
+        </div>
+
+        <div *ngIf="conversationHistory.length === 0" class="inbox-empty">
+          No conversation history found.
+        </div>
+      </ng-container>
     </div>
 
     <div class="conv-reply-box">
@@ -156,10 +233,11 @@
       <button
         type="button"
         class="btn-send-reply"
-        [disabled]="!replyText.trim()"
+        [disabled]="!replyText.trim() || isReplySending"
         (click)="sendReply()">
-        <i class="ri-chat-1-line"></i>
-        <span>Send<br />Reply</span>
+        <i *ngIf="!isReplySending" class="ri-chat-1-line"></i>
+        <i *ngIf="isReplySending" class="ri-loader-4-line ri-spin"></i>
+        <span>{{ isReplySending ? 'Sending...' : 'Send' }}<br *ngIf="!isReplySending" />{{ isReplySending ? '' : 'Reply' }}</span>
       </button>
     </div>
 

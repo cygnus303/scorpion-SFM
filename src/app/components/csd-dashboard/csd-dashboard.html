@@ -324,7 +324,17 @@
                 <td [attr.colspan]="detailColumns.length || 1" class="text-center py-4 text-muted">No records found</td>
               </tr>
               <tr *ngFor="let row of managedCustomersList">
-                <td *ngFor="let col of detailColumns">{{ row[col] ?? '-' }}</td>
+                <td *ngFor="let col of detailColumns">
+                  <ng-container *ngIf="isStatusColumn(col) && (isActiveStatus(row[col]) || isNonActiveStatus(row[col])); else defaultCellTpl">
+                    <span
+                      class="sla-pill"
+                      [class.sla-pill-achieved]="isActiveStatus(row[col])"
+                      [class.sla-pill-na]="isNonActiveStatus(row[col])">
+                      {{ isActiveStatus(row[col]) ? 'Active' : 'Non-active' }}
+                    </span>
+                  </ng-container>
+                  <ng-template #defaultCellTpl>{{ formatCellValue(row[col]) }}</ng-template>
+                </td>
               </tr>
             </ng-container>
           </tbody>

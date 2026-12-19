@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { ExpenseGeneralService } from '../../shared/services/expense-general.service';
 import { SweetAlertService } from '../../shared/services/sweet-alert.service';
 import { CommonService } from '../../shared/services/common.service';
+import { RaiseAlertModal } from '../../shared/components/raise-alert-modal/raise-alert-modal';
 
 export type EddBracketKey =
   | 'next72Plus'
@@ -31,11 +32,12 @@ export interface EddCustomerRow {
 @Component({
   selector: 'app-edd-risk-tracker',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RaiseAlertModal],
   templateUrl: './edd-risk-tracker.html',
   styleUrl: './edd-risk-tracker.scss',
 })
 export class EddRiskTracker implements OnInit, OnDestroy {
+  @ViewChild('raiseAlertModal') raiseAlertModal!: RaiseAlertModal;
   constructor(
     public expenseGeneralService: ExpenseGeneralService,
     public sweetAlertService: SweetAlertService,
@@ -75,17 +77,6 @@ export class EddRiskTracker implements OnInit, OnDestroy {
   public drawerSubtitle: string = '';
   public shipmentSearchText: string = '';
   public shipmentList: any[] = [];
-
-  // Raise Alert modal state
-  public isAlertModalOpen: boolean = false;
-  public selectedAlertShipment: any = null;
-  public raiseAsOptions: string[] = [
-    'Ananya Sharma · Customer Service',
-    'Reporting Officer · Operations',
-    'Administrator · Central Desk',
-  ];
-  public selectedRaiseAs: string = 'Ananya Sharma · Customer Service';
-  public alertRemarks: string = '';
 
   public customerRiskRows: EddCustomerRow[] = [];
 
@@ -132,7 +123,7 @@ export class EddRiskTracker implements OnInit, OnDestroy {
     const payload = {
       FilterJson: {
         ReportId: '405',
-        UserId: '3861',
+        UserId: this.commonService.globalFilters.UserID.toString(),
       },
     };
 
@@ -164,7 +155,7 @@ export class EddRiskTracker implements OnInit, OnDestroy {
     const payload = {
       FilterJson: {
         ReportId: '405',
-        UserId: '3861',
+        UserId: this.commonService.globalFilters.UserID.toString(),
         QueryType: 'CustomerWise',
       },
     };
@@ -226,7 +217,7 @@ export class EddRiskTracker implements OnInit, OnDestroy {
     const payload = {
       FilterJson: {
         ReportId: '405',
-        UserId: '3861',
+        UserId: this.commonService.globalFilters.UserID.toString(),
         QueryType: 'Shipments',
         CustomerCode: row.customerCode || '',
       },
@@ -253,25 +244,7 @@ export class EddRiskTracker implements OnInit, OnDestroy {
   }
 
   public openRaiseAlertModal(item: any): void {
-    this.selectedAlertShipment = item;
-    this.selectedRaiseAs = this.raiseAsOptions[0];
-    this.alertRemarks = '';
-    this.isAlertModalOpen = true;
-  }
-
-  public closeRaiseAlertModal(): void {
-    this.isAlertModalOpen = false;
-    this.selectedAlertShipment = null;
-    this.alertRemarks = '';
-  }
-
-  public sendRaiseAlert(): void {
-    const remarks = this.alertRemarks.trim();
-    if (!remarks || !this.selectedAlertShipment) return;
-
-    const waybill = this.selectedAlertShipment.Waybill || '';
-    this.closeRaiseAlertModal();
-    this.sweetAlertService.success(`Alert raised for Waybill ${waybill}.`);
+    this.raiseAlertModal.open(item, this.drawerCustomerName);
   }
 
   public formatWeight(kg: any): string {

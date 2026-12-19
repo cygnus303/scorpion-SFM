@@ -33,4 +33,8 @@ getGeneralmasterList(filters:any): Observable<IApiBaseResponse<GeneralMasterResp
   getDynamicData(payload:any): Observable<IApiBaseResponse<any>> {
      return this.apiHandlerService.Post(`GeneralMaster/GetDynamicData`,payload)
   }
+
+  alertSubmit(payload: any): Observable<IApiBaseResponse<any>> {
+    return this.apiHandlerService.Post('CSAT/AlertSubmit', payload);
+  }
 }

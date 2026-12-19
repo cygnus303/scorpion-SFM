@@ -4,6 +4,7 @@ import { CommonService } from '../../../shared/services/common.service';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { HeaderService } from '../../../shared/services/header.service';
+import { IdentityService } from '../../../shared/services/identity.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -12,9 +13,11 @@ import { HeaderService } from '../../../shared/services/header.service';
   styleUrl: './sidebar.scss',
 })
 export class Sidebar {
-  public isSFMMasters: any
+  public isSFMMasters: any;
+  public isCustomerSupport: boolean = false;
   public commonService = inject(CommonService);
   public headerService = inject(HeaderService);
+  private identityService = inject(IdentityService);
 
   toggleSidebar() {
     this.commonService.toggleSidebar();
@@ -26,5 +29,10 @@ export class Sidebar {
 
   ngOnInit(): void {
     this.isSFMMasters = JSON.parse(localStorage.getItem('ISSFMMASTER') || '{}');
+    const loginUser = JSON.parse(localStorage.getItem('loginUser') || '{}');
+    const designation =
+      this.identityService.getdesignationName() || loginUser?.designation || '';
+    this.isCustomerSupport =
+      designation.toString().trim().toUpperCase() === 'CUSTOMER SUPPORT';
   }
 }

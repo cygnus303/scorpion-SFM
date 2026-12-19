@@ -140,4 +140,33 @@ export class CsdDashboard implements OnInit, OnDestroy {
       },
     });
   }
+
+  isStatusColumn(col: string): boolean {
+    const c = (col || '').toUpperCase();
+    return c === 'STATUS' || c === 'ISACTIVE' || c === 'PORTFOLIOSTATUS';
+  }
+
+  isActiveStatus(val: any): boolean {
+    if (val === true || val === 1) return true;
+    const s = (val ?? '').toString().trim().toUpperCase();
+    return s === 'ACTIVE' || s === 'TRUE' || s === '1' || s === 'Y';
+  }
+
+  isNonActiveStatus(val: any): boolean {
+    if (val === false || val === 0) return true;
+    const s = (val ?? '').toString().trim().toUpperCase();
+    return s === 'NON-ACTIVE' || s === 'INACTIVE' || s === 'FALSE' || s === '0' || s === 'N';
+  }
+
+  formatCellValue(val: any): any {
+    if (val === null || val === undefined || val === '') {
+      return '-';
+    }
+    const str = String(val).trim();
+    const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})(?:T.*)?$/);
+    if (isoMatch) {
+      return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+    }
+    return val;
+  }
 }
