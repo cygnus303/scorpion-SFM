@@ -229,15 +229,25 @@
         class="reply-textarea"
         rows="2"
         [(ngModel)]="replyText"
+        [disabled]="(selectedConversation?.Status || '').toUpperCase() === 'CLOSED'"
         placeholder="Reply to this AWB conversation..."></textarea>
       <button
         type="button"
         class="btn-send-reply"
-        [disabled]="!replyText.trim() || isReplySending"
+        [disabled]="!replyText.trim() || isReplySending || (selectedConversation?.Status || '').toUpperCase() === 'CLOSED'"
         (click)="sendReply()">
         <i *ngIf="!isReplySending" class="ri-chat-1-line"></i>
         <i *ngIf="isReplySending" class="ri-loader-4-line ri-spin"></i>
         <span>{{ isReplySending ? 'Sending...' : 'Send' }}<br *ngIf="!isReplySending" />{{ isReplySending ? '' : 'Reply' }}</span>
+      </button>
+      <button
+        type="button"
+        class="btn-close-alert"
+        [disabled]="isClosingAlert || (selectedConversation?.Status || '').toUpperCase() === 'CLOSED'"
+        (click)="closeAlert()">
+        <i *ngIf="!isClosingAlert" class="ri-close-circle-line"></i>
+        <i *ngIf="isClosingAlert" class="ri-loader-4-line ri-spin"></i>
+        <span>{{ isClosingAlert ? 'Closing...' : 'Close' }}</span>
       </button>
     </div>
 

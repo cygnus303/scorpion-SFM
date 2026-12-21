@@ -24,6 +24,7 @@ export class AlertNotification implements OnInit, OnDestroy {
   private inboxSubscription?: Subscription;
   private historySubscription?: Subscription;
   private replySubscription?: Subscription;
+  private closeAlertSubscription?: Subscription;
 
   public viewerOptions: string[] = [
     'Ananya Sharma · Customer Service',
@@ -55,6 +56,7 @@ export class AlertNotification implements OnInit, OnDestroy {
   public isInboxLoading: boolean = false;
   public isHistoryLoading: boolean = false;
   public isReplySending: boolean = false;
+  public isClosingAlert: boolean = false;
 
   public messageTypeOptions = [
     { label: 'Alert · Urgent action required', value: 'A' },
@@ -145,6 +147,7 @@ export class AlertNotification implements OnInit, OnDestroy {
     this.inboxSubscription?.unsubscribe();
     this.historySubscription?.unsubscribe();
     this.replySubscription?.unsubscribe();
+    this.closeAlertSubscription?.unsubscribe();
   }
 
    getInboxList(): void {
@@ -285,7 +288,14 @@ export class AlertNotification implements OnInit, OnDestroy {
 
    sendReply(): void {
     const text = this.replyText.trim();
-    if (!text || !this.selectedConversation || this.isReplySending) return;
+    if (
+      !text ||
+      !this.selectedConversation ||
+      this.isReplySending ||
+      (this.selectedConversation?.Status || '').toUpperCase() === 'CLOSED'
+    ) {
+      return;
+    }
 
     if (this.replySubscription) {
       this.replySubscription.unsubscribe();
@@ -313,6 +323,47 @@ export class AlertNotification implements OnInit, OnDestroy {
       },
       error: (error: any) => {
         this.isReplySending = false;
+        this.sweetAlertService.error(this.extractErrorMessage(error));
+      },
+    });
+  }
+
+  closeAlert(): void {
+    if (
+      !this.selectedConversation?.AlertID ||
+      this.isClosingAlert ||
+      (this.selectedConversation?.Status || '').toUpperCase() === 'CLOSED'
+    ) {
+      return;
+    }
+
+    if (this.closeAlertSubscription) {
+      this.closeAlertSubscription.unsubscribe();
+    }
+
+    const payload = {
+      FilterJson: {
+        ReportId: '409',
+        AlertID: String(this.selectedConversation.AlertID || ''),
+        UserID: this.commonService.globalFilters?.UserID?.toString() || '',
+      },
+    };
+
+    this.isClosingAlert = true;
+    this.closeAlertSubscription = this.expenseGeneralService.getDynamicData(payload).subscribe({
+      next: (response: any) => {
+        this.isClosingAlert = false;
+        const row = response?.Table1?.[0];
+        const msg = row?.Msg || row?.Message || response?.msg || 'Alert closed successfully';
+        if (row?.isSuccess === false || response?.isSuccess === false) {
+          this.sweetAlertService.error(msg);
+          return;
+        }
+        this.sweetAlertService.success(msg);
+        this.getInboxList();
+      },
+      error: (error: any) => {
+        this.isClosingAlert = false;
         this.sweetAlertService.error(this.extractErrorMessage(error));
       },
     });
