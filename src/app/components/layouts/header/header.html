@@ -22,38 +22,38 @@
   </div>
   <div class="tsp"></div>
 
-  <div class="topbar-actions">
+  <div class="topbar-actions" *ngIf="(headerTitle$ | async) as pageTitle">
     <div class="filters-wrapper">
-      <div *ngIf="(headerTitle$ | async) ===  'Dashboard'">
+      <div *ngIf="pageTitle === 'Dashboard'">
         <button (click)="openTrackingModal()" style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 8px; background: var(--red, #CC0000); color: white; border: none; font-weight: 600; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 4px rgba(204,0,0,0.2);">
           <span>📦</span> Track
         </button>
       </div>
-      <div class="search-box" *ngIf="(headerTitle$ | async) !==  'Dashboard' && (headerTitle$ | async) !==  'CSAT'">
-      <span class="search-icon">🔍</span>
-      <input type="text" [(ngModel)]="searchQuery" (input)="onSearch()" placeholder="Search here...">
-    </div>
-      <div class="tc" [class.on]="activeQuickFilter === 'today'" (click)="setFilter('today')"
-        *ngIf="(headerTitle$ | async) !==  'Call' && (headerTitle$ | async) !==  'Expense General Master' && (headerTitle$ | async) !==  'Payment' && (headerTitle$ | async) !==  'Meeting MOM' && (headerTitle$ | async) !==  'Expense' && (headerTitle$ | async) !==  'CSAT'">
-        Today</div>
-      <div class="tc" [class.on]="activeQuickFilter === 'week'" (click)="setFilter('week')"
-        *ngIf="(headerTitle$ | async) !==  'Call' && (headerTitle$ | async) !==  'Expense General Master' && (headerTitle$ | async) !==  'Payment' && (headerTitle$ | async) !==  'Meeting MOM' && (headerTitle$ | async) !==  'Expense' && (headerTitle$ | async) !==  'CSAT'">
-        This Week</div>
-      <div class="tc" [class.on]="activeQuickFilter === 'month'" (click)="setFilter('month')"
-        *ngIf="(headerTitle$ | async) !==  'Call' && (headerTitle$ | async) !==  'Expense General Master' && (headerTitle$ | async) !==  'Payment' && (headerTitle$ | async) !==  'Meeting MOM' && (headerTitle$ | async) !==  'Expense' && (headerTitle$ | async) !==  'CSAT'">
-        This Month</div>
-
-      <app-date-range-picker #dateRangePicker
-        *ngIf="(headerTitle$ | async) !== 'My Calendar' && (headerTitle$ | async) !==  'Call' && (headerTitle$ | async) !==  'Expense General Master' && (headerTitle$ | async) !==  'Payment' && (headerTitle$ | async) !==  'Meeting MOM' && (headerTitle$ | async) !==  'Expense' && (headerTitle$ | async) !==  'CSAT'"
-        id="topbar-action" [bsValue]="selectedDateRange"
-        (dateSelected)="onDateSelected($event)"></app-date-range-picker>
-
-      <div class="selected-date-info"
-        *ngIf="commonService.globalFilters.startDate && ((headerTitle$ | async) !== 'My Calendar' && ((headerTitle$ | async) !==  'Call' && (headerTitle$ | async) !==  'Expense General Master' && (headerTitle$ | async) !==  'Payment' && (headerTitle$ | async) !==  'Expense' && (headerTitle$ | async) !==  'Meeting MOM' && (headerTitle$ | async) !==  'CSAT'))"
-        (click)="toggleDateRangePicker($event)"
-        style="color: #666; font-weight: 500; background: #f0f0f0; padding: 10px 17px; border-radius: 4px; cursor: pointer;">
-        {{ commonService.globalFilters.startDate }} - {{ commonService.globalFilters.endDate }}
+      <div class="search-box" *ngIf="showSearch(pageTitle)">
+        <span class="search-icon">🔍</span>
+        <input type="text" [(ngModel)]="searchQuery" (input)="onSearch()" placeholder="Search here...">
       </div>
+      <ng-container *ngIf="showDateFilters(pageTitle)">
+        <div class="tc" [class.on]="activeQuickFilter === 'today'" (click)="setFilter('today')">
+          Today</div>
+        <div class="tc" [class.on]="activeQuickFilter === 'week'" (click)="setFilter('week')">
+          This Week</div>
+        <div class="tc" [class.on]="activeQuickFilter === 'month'" (click)="setFilter('month')">
+          This Month</div>
+
+        <ng-container *ngIf="pageTitle !== 'My Calendar'">
+          <app-date-range-picker #dateRangePicker
+            id="topbar-action" [bsValue]="selectedDateRange"
+            (dateSelected)="onDateSelected($event)"></app-date-range-picker>
+
+          <div class="selected-date-info"
+            *ngIf="commonService.globalFilters.startDate"
+            (click)="toggleDateRangePicker($event)"
+            style="color: #666; font-weight: 500; background: #f0f0f0; padding: 10px 17px; border-radius: 4px; cursor: pointer;">
+            {{ commonService.globalFilters.startDate }} - {{ commonService.globalFilters.endDate }}
+          </div>
+        </ng-container>
+      </ng-container>
     </div>
   </div>
 
