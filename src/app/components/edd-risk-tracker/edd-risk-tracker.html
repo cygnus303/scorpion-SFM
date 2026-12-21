@@ -224,7 +224,7 @@
 
           <ng-container *ngIf="!isTableLoading && customerRiskRows.length > 0">
           <tr *ngFor="let row of customerRiskRows">
-            <td class="col-customer">{{ row.customerName }}</td>
+            <td class="col-customer">{{row.customerCode}}:{{ row.customerName }}</td>
             <td [class.col-highlight]="selectedBracket === 'next72Plus'">
               <span
                 class="count-box"

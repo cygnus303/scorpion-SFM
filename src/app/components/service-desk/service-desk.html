@@ -206,7 +206,7 @@
 
           <ng-container *ngIf="!isTableLoading && customerRows.length > 0">
           <tr *ngFor="let row of customerRows">
-            <td class="col-customer">{{ row.customerName }}</td>
+            <td class="col-customer">{{row.customerCode}}: {{ row.customerName }}</td>
 
             <!-- Booking Stock -->
             <td>
