@@ -266,80 +266,41 @@
     </div>
 
     <div class="csd-sla-table-wrap no-top-border">
-      <table class="csd-sla-table" *ngIf="activeQueryType === 'CustomerWise'; else detailTableTpl">
-        <thead>
+      <table class="csd-sla-table">
+        <thead *ngIf="detailColumns.length > 0">
           <tr>
-            <th>CUSTOMER NAME</th>
-            <th>PORTFOLIO STATUS</th>
-            <th>ACCOUNT VIEW</th>
+            <th *ngFor="let col of detailColumns">{{ col }}</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngIf="isCustomersLoading">
-            <td colspan="3" class="py-5 text-center">
+            <td [attr.colspan]="detailColumns.length || 1" class="py-5 text-center">
               <div class="spinner-border text-danger" role="status" style="width: 2rem; height: 2rem;">
                 <span class="visually-hidden">Loading...</span>
               </div>
-              <div class="mt-2 text-muted small">Loading customers...</div>
+              <div class="mt-2 text-muted small">Loading details...</div>
             </td>
           </tr>
           <ng-container *ngIf="!isCustomersLoading">
             <tr *ngIf="managedCustomersList.length === 0">
-              <td colspan="3" class="text-center py-4 text-muted">No customers found</td>
+              <td [attr.colspan]="detailColumns.length || 1" class="text-center py-4 text-muted">No records found</td>
             </tr>
-            <tr *ngFor="let cust of managedCustomersList">
-              <td class="col-customer">{{ cust.CustomerCode }} : {{ cust.CustomerName }}</td>
-              <td>
-                <span
-                  class="sla-pill"
-                  [class.sla-pill-achieved]="cust.IsActive"
-                  [class.sla-pill-na]="!cust.IsActive">
-                  {{ cust.IsActive ? 'Active' : 'Non-active' }}
-                </span>
+            <tr *ngFor="let row of managedCustomersList">
+              <td *ngFor="let col of detailColumns">
+                <ng-container *ngIf="isStatusColumn(col) && (isActiveStatus(row[col]) || isNonActiveStatus(row[col])); else defaultCellTpl">
+                  <span
+                    class="sla-pill"
+                    [class.sla-pill-achieved]="isActiveStatus(row[col])"
+                    [class.sla-pill-na]="isNonActiveStatus(row[col])">
+                    {{ isActiveStatus(row[col]) ? 'Active' : 'Non-active' }}
+                  </span>
+                </ng-container>
+                <ng-template #defaultCellTpl>{{ formatCellValue(row[col]) }}</ng-template>
               </td>
-              <td>Managed customer</td>
             </tr>
           </ng-container>
         </tbody>
       </table>
-
-      <ng-template #detailTableTpl>
-        <table class="csd-sla-table">
-          <thead *ngIf="detailColumns.length > 0">
-            <tr>
-              <th *ngFor="let col of detailColumns">{{ col }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngIf="isCustomersLoading">
-              <td [attr.colspan]="detailColumns.length || 1" class="py-5 text-center">
-                <div class="spinner-border text-danger" role="status" style="width: 2rem; height: 2rem;">
-                  <span class="visually-hidden">Loading...</span>
-                </div>
-                <div class="mt-2 text-muted small">Loading details...</div>
-              </td>
-            </tr>
-            <ng-container *ngIf="!isCustomersLoading">
-              <tr *ngIf="managedCustomersList.length === 0">
-                <td [attr.colspan]="detailColumns.length || 1" class="text-center py-4 text-muted">No records found</td>
-              </tr>
-              <tr *ngFor="let row of managedCustomersList">
-                <td *ngFor="let col of detailColumns">
-                  <ng-container *ngIf="isStatusColumn(col) && (isActiveStatus(row[col]) || isNonActiveStatus(row[col])); else defaultCellTpl">
-                    <span
-                      class="sla-pill"
-                      [class.sla-pill-achieved]="isActiveStatus(row[col])"
-                      [class.sla-pill-na]="isNonActiveStatus(row[col])">
-                      {{ isActiveStatus(row[col]) ? 'Active' : 'Non-active' }}
-                    </span>
-                  </ng-container>
-                  <ng-template #defaultCellTpl>{{ formatCellValue(row[col]) }}</ng-template>
-                </td>
-              </tr>
-            </ng-container>
-          </tbody>
-        </table>
-      </ng-template>
     </div>
 
     <div class="csd-table-footer" *ngIf="!isCustomersLoading">

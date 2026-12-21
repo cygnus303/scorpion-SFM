@@ -46,6 +46,27 @@ export class Header implements OnInit, OnDestroy {
   private searchSubject = new Subject<string>();
   private searchSubscription?: Subscription;
 
+  private readonly hiddenSearchTitles = new Set([
+    'Dashboard',
+    'CSAT',
+    'My Dashboard',
+    'Service Desk',
+    'EDD Risk Tracker',
+    'Alert & Notification',
+  ]);
+
+  private readonly hiddenDateTitles = new Set([
+    'Call',
+    'Expense General Master',
+    'Payment',
+    'Meeting MOM',
+    'Expense',
+    'CSAT',
+    'Service Desk',
+    'EDD Risk Tracker',
+    'Alert & Notification',
+  ]);
+
   constructor() {
     // Get user info from localStorage only if in browser
     if (isPlatformBrowser(this.platformId)) {
@@ -245,6 +266,14 @@ export class Header implements OnInit, OnDestroy {
 
   onSearch() {
     this.searchSubject.next(this.searchQuery);
+  }
+
+  showSearch(title: string | null): boolean {
+    return !this.hiddenSearchTitles.has(title || '');
+  }
+
+  showDateFilters(title: string | null): boolean {
+    return !this.hiddenDateTitles.has(title || '');
   }
 
   private updateHeaderFromUrl(url: string) {
