@@ -6,7 +6,7 @@
     <div *ngIf="commonService.isSidebarCollapsed()" class="sb-logo-mark">S</div>
   </div>
   <div class="sb-scroll">
-    <ng-container *ngIf="!isCustomerSupport">
+    <ng-container>
       <div class="sb-sec">Main</div>
     <div class="nav-item" [routerLink]="['/dashboard']" *ngIf="isSFMMasters?.SFM==='Y'" routerLinkActive="active"
       (click)="onMenuClick('Dashboard')" data-title="Dashboard">
@@ -98,7 +98,7 @@
     </div>
     </ng-container>
 
-    <ng-container *ngIf="isCustomerSupport">
+    <ng-container *ngIf="hasCustomerServiceDeskRights">
       <div class="sb-sec">Customer Service Desk</div>
       <div class="nav-item" [routerLink]="['/csd-dashboard']" routerLinkActive="active"
         (click)="onMenuClick('csd-dashboard')" data-title="My Dashboard">

@@ -100,12 +100,7 @@ export class Login implements OnInit, OnDestroy {
           if (response.data.isValid) {
             this.identityService.setToken(token);
             this.commonService.updateUserId(); // Update user ID after token validation
-            const loginUser = JSON.parse(localStorage.getItem('loginUser') || '{}');
-            const designation =
-              this.identityService.getdesignationName() || loginUser?.designation || '';
-            const isCustomerSupport =
-              designation.toString().trim().toUpperCase() === 'CUSTOMER SUPPORT';
-            this.router.navigateByUrl(isCustomerSupport ? '/csd-dashboard' : '/dashboard');
+            this.router.navigateByUrl('/dashboard');
           } else {
             this.router.navigateByUrl('/login');
           }
@@ -154,10 +149,7 @@ export class Login implements OnInit, OnDestroy {
           this.toasterService.success('Login Successfully.');
           this.commonService.getMenu().subscribe((res) => {
             localStorage.setItem('ISSFMMASTER', JSON.stringify(res.data[0]));
-            const isCustomerSupport =
-              (response.data.designation || '').toString().trim().toUpperCase() ===
-              'CUSTOMER SUPPORT';
-            this.router.navigateByUrl(isCustomerSupport ? '/csd-dashboard' : '/dashboard');
+            this.router.navigateByUrl('/dashboard');
             this.identityService.setUserType()
           });
           this.loading = false;

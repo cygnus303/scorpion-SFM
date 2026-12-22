@@ -27,6 +27,18 @@ export class Sidebar {
     this.headerService.updateHeaderFromMenu(menuKey);
   }
 
+  get hasCustomerServiceDeskRights(): boolean {
+    const userId = (
+      this.commonService.globalFilters?.UserID ||
+      this.identityService.getLoggedUserId() ||
+      localStorage.getItem('userId') ||
+      ''
+    )
+      .toString()
+      .trim();
+    return userId === '2807' || userId === '4528' || userId === 'CYGNUSTEAM' ||  userId === '3673'|| userId === '4151';
+  }
+
   ngOnInit(): void {
     this.isSFMMasters = JSON.parse(localStorage.getItem('ISSFMMASTER') || '{}');
     const loginUser = JSON.parse(localStorage.getItem('loginUser') || '{}');
