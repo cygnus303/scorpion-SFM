@@ -397,11 +397,14 @@
         <thead>
           <tr>
             <th>WAYBILL</th>
+            <th>Waybill Date</th>
             <th>ORIGIN</th>
             <th>DESTINATION</th>
             <th>CURRENT LOCATION</th>
             <th>WEIGHT</th>
+            <th>No of Pkgs</th>
             <th>AGE IN STAGE</th>
+            <th>EDD Date</th>
             <th>TIME TO EDD</th>
             <th>ACTIONS</th>
           </tr>
@@ -425,11 +428,14 @@
           <ng-container *ngIf="!isShipmentsLoading && filteredShipments.length > 0">
             <tr *ngFor="let item of filteredShipments">
               <td class="col-waybill">{{ item.Waybill || '--' }}</td>
+              <td>{{ (item.BookingDate | date :'dd/MM/yyyy') || '--' }}</td>
               <td>{{ item.Origin || '--' }}</td>
               <td>{{ item.Destination || '--' }}</td>
               <td>{{ item.CurrentLocation || '--' }}</td>
               <td>{{ formatWeight(item.WeightKg) }}</td>
+              <td>{{ item.Packages || '--' }}</td>
               <td>{{ formatAgeInStage(item) }}</td>
+              <td>{{ (item.EDD | date :'dd/MM/yyyy') || '--' }}</td>
               <td
                 [class.text-overdue]="formatTimeToEdd(item.EDD).isOverdue">
                 {{ formatTimeToEdd(item.EDD).text }}
