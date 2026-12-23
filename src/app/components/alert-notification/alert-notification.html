@@ -238,7 +238,7 @@
         (click)="sendReply()">
         <i *ngIf="!isReplySending" class="ri-chat-1-line"></i>
         <i *ngIf="isReplySending" class="ri-loader-4-line ri-spin"></i>
-        <span>{{ isReplySending ? 'Sending...' : 'Send' }}<br *ngIf="!isReplySending" />{{ isReplySending ? '' : 'Reply' }}</span>
+        <span>{{ isReplySending ? 'Sending...' : 'Send Reply' }}</span>
       </button>
       <button
         type="button"

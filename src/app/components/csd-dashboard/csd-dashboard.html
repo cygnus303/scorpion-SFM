@@ -295,7 +295,7 @@
                     {{ isActiveStatus(row[col]) ? 'Active' : 'Non-active' }}
                   </span>
                 </ng-container>
-                <ng-template #defaultCellTpl>{{ formatCellValue(row[col]) }}</ng-template>
+                <ng-template #defaultCellTpl>{{ formatCellValue(row[col], col) }}</ng-template>
               </td>
             </tr>
           </ng-container>

@@ -158,7 +158,25 @@ export class CsdDashboard implements OnInit, OnDestroy {
     return s === 'NON-ACTIVE' || s === 'INACTIVE' || s === 'FALSE' || s === '0' || s === 'N';
   }
 
-  formatCellValue(val: any): any {
+  isCurrencyColumn(col: string): boolean {
+    const c = (col || '').toUpperCase();
+    if (c.includes('OUTSTANDING')) {
+      return true;
+    }
+    if (this.activeCard === 'OUTSTANDING') {
+      return (
+        c.includes('AMOUNT') ||
+        c.includes('AMT') ||
+        c.includes('BALANCE') ||
+        c.includes('VALUE') ||
+        c.includes('DUE') ||
+        c.includes('UNPAID')
+      );
+    }
+    return false;
+  }
+
+  formatCellValue(val: any, col: string = ''): any {
     if (val === null || val === undefined || val === '') {
       return '-';
     }
@@ -166,6 +184,9 @@ export class CsdDashboard implements OnInit, OnDestroy {
     const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})(?:T.*)?$/);
     if (isoMatch) {
       return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+    }
+    if (this.isCurrencyColumn(col) && !isNaN(Number(val))) {
+      return '₹' + Number(val).toLocaleString('en-IN');
     }
     return val;
   }
