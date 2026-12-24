@@ -279,6 +279,28 @@ export class ServiceDesk implements OnInit, OnDestroy {
     this.raiseAlertModal.open(item, this.drawerCustomerName);
   }
 
+  public get drawerStats(): { totalPkgs: number; totalWeightKg: number; overdueCount: number } {
+    return this.filteredShipments.reduce(
+      (acc, item) => {
+        acc.totalPkgs += Number(item?.Packages ?? 0);
+        acc.totalWeightKg += Number(item?.WeightKg ?? 0);
+        if (this.formatTimeToEdd(item?.EDD).isOverdue) {
+          acc.overdueCount += 1;
+        }
+        return acc;
+      },
+      { totalPkgs: 0, totalWeightKg: 0, overdueCount: 0 }
+    );
+  }
+
+  public getStockBadgeClass(stockType: string): string {
+    const s = (stockType || '').toLowerCase();
+    if (s.includes('transhipment')) return 'stage-transhipment';
+    if (s.includes('delivery')) return 'stage-delivery';
+    if (s.includes('booking')) return 'stage-booking';
+    return 'stage-default';
+  }
+
   public formatWeight(kg: any): string {
     if (kg === null || kg === undefined) return '—';
     return Number(kg).toLocaleString('en-IN') + ' kg';

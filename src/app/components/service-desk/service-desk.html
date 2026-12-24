@@ -371,86 +371,148 @@
 
 <!-- Shipments Slide-Over Drawer -->
 <div class="sd-drawer-backdrop" *ngIf="isDrawerOpen" (click)="closeDrawer()"></div>
-  <div class="sd-drawer" *ngIf="isDrawerOpen">
-    <div class="sd-drawer-header">
-      <div>
-        <h5 class="sd-drawer-title">{{ drawerCustomerName }}</h5>
-        <div class="sd-drawer-sub">{{ drawerSubtitle }}</div>
+<div class="sd-drawer" *ngIf="isDrawerOpen">
+  <div class="sd-drawer-header">
+    <div class="sd-drawer-title-wrap">
+      <div class="sd-drawer-icon">
+        <i class="ri-truck-line"></i>
       </div>
-      <button type="button" class="sd-drawer-close" (click)="closeDrawer()" title="Close">
+      <div>
+        <div class="sd-drawer-eyebrow">SHIPMENT DETAIL BREAKDOWN</div>
+        <div class="sd-drawer-title-row">
+          <h5 class="sd-drawer-title">{{ drawerCustomerName }}</h5>
+          <span class="sd-bracket-badge">{{ drawerSubtitle }}</span>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="sd-drawer-close" (click)="closeDrawer()" title="Close">
+      <i class="ri-close-line"></i>
+    </button>
+  </div>
+
+  <div class="sd-drawer-toolbar">
+    <div class="sd-drawer-kpis">
+      <div class="sd-kpi-chip kpi-blue">
+        <i class="ri-box-3-line"></i>
+        <span><strong>{{ filteredShipments.length }}</strong> Shipments</span>
+      </div>
+      <div class="sd-kpi-chip kpi-slate">
+        <i class="ri-archive-line"></i>
+        <span><strong>{{ drawerStats.totalPkgs | number }}</strong> Pkgs</span>
+      </div>
+      <div class="sd-kpi-chip kpi-teal">
+        <i class="ri-scales-3-line"></i>
+        <span><strong>{{ formatWeight(drawerStats.totalWeightKg) }}</strong></span>
+      </div>
+      <div class="sd-kpi-chip kpi-red" *ngIf="drawerStats.overdueCount > 0">
+        <i class="ri-alarm-warning-line"></i>
+        <span><strong>{{ drawerStats.overdueCount }}</strong> Overdue</span>
+      </div>
+    </div>
+
+    <div class="sd-drawer-search">
+      <i class="ri-search-line search-ic"></i>
+      <input
+        type="text"
+        [(ngModel)]="shipmentSearchText"
+        placeholder="Search waybill, city, location, stage..." />
+      <button
+        type="button"
+        class="search-clear"
+        *ngIf="shipmentSearchText"
+        (click)="shipmentSearchText = ''"
+        title="Clear">
         <i class="ri-close-line"></i>
       </button>
     </div>
-
-    <div class="sd-drawer-toolbar">
-      <span class="sd-shipment-pill">{{ filteredShipments.length }} shipments</span>
-      <div class="sd-drawer-search">
-        <input
-          type="text"
-          [(ngModel)]="shipmentSearchText"
-          placeholder="Search waybill, city, location..." />
-      </div>
-    </div>
-
-    <div class="sd-drawer-body">
-      <table class="sd-drawer-table">
-        <thead>
-          <tr>
-            <th>WAYBILL</th>
-            <th>Waybill Date</th>
-            <th>ORIGIN</th>
-            <th>DESTINATION</th>
-            <th>CURRENT LOCATION</th>
-            <th>WEIGHT</th>
-            <th>No of Pkgs</th>
-            <th>AGE IN STAGE</th>
-            <th>EDD Date</th>
-            <th>TIME TO EDD</th>
-            <th>ACTIONS</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngIf="isShipmentsLoading">
-            <td colspan="8" class="sd-drawer-state">
-              <div class="spinner-border spinner-border-sm text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-              </div>
-              <div style="margin-top: 8px;">Loading shipments...</div>
-            </td>
-          </tr>
-
-          <tr *ngIf="!isShipmentsLoading && filteredShipments.length === 0">
-            <td colspan="8" class="sd-drawer-state">
-              No shipments found
-            </td>
-          </tr>
-
-          <ng-container *ngIf="!isShipmentsLoading && filteredShipments.length > 0">
-            <tr *ngFor="let item of filteredShipments">
-              <td class="col-waybill">{{ item.Waybill || '--' }}</td>
-              <td>{{ (item.BookingDate | date :'dd/MM/yyyy') || '--' }}</td>
-              <td>{{ item.Origin || '--' }}</td>
-              <td>{{ item.Destination || '--' }}</td>
-              <td>{{ item.CurrentLocation || '--' }}</td>
-              <td>{{ formatWeight(item.WeightKg) }}</td>
-              <td>{{ item.Packages || '--' }}</td>
-              <td>{{ formatAgeInStage(item) }}</td>
-              <td>{{ (item.EDD | date :'dd/MM/yyyy') || '--' }}</td>
-              <td
-                [class.text-overdue]="formatTimeToEdd(item.EDD).isOverdue">
-                {{ formatTimeToEdd(item.EDD).text }}
-              </td>
-              <td>
-                <button type="button" class="btn-raise-alert" (click)="openRaiseAlertModal(item)">
-                  <i class="ri-error-warning-line"></i> Raise Alert
-                </button>
-              </td>
-            </tr>
-          </ng-container>
-        </tbody>
-      </table>
-    </div>
   </div>
+
+  <div class="sd-drawer-body">
+    <table class="sd-drawer-table">
+      <thead>
+        <tr>
+          <th class="sticky-left">WAYBILL &amp; DATE</th>
+          <th>ROUTE (ORIGIN → DEST)</th>
+          <th>CURRENT LOCATION</th>
+          <th>LOAD (WT / PKGS)</th>
+          <th>AGE IN STAGE</th>
+          <th>EDD DATE</th>
+          <th>TIME TO EDD</th>
+          <th class="sticky-right">ACTIONS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="isShipmentsLoading">
+          <td colspan="9" class="sd-drawer-state">
+            <div class="spinner-border spinner-border-sm text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <div class="state-msg">Loading shipments...</div>
+          </td>
+        </tr>
+
+        <tr *ngIf="!isShipmentsLoading && filteredShipments.length === 0">
+          <td colspan="9" class="sd-drawer-state">
+            <i class="ri-inbox-2-line empty-ic"></i>
+            <div class="state-msg">No shipments found</div>
+          </td>
+        </tr>
+
+        <ng-container *ngIf="!isShipmentsLoading && filteredShipments.length > 0">
+          <tr *ngFor="let item of filteredShipments">
+            <td class="sticky-left">
+              <div class="cell-waybill">{{ item.Waybill || '--' }}</div>
+              <div class="cell-sub">
+                <i class="ri-calendar-line"></i>
+                {{ (item.BookingDate | date: 'dd/MM/yyyy') || '--' }}
+              </div>
+            </td>
+            <td>
+              <div class="route-cell">
+                <span class="route-city">{{ item.Origin || '--' }}</span>
+                <i class="ri-arrow-right-line route-arrow"></i>
+                <span class="route-city">{{ item.Destination || '--' }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="loc-cell">
+                <i class="ri-map-pin-2-line"></i>
+                <span>{{ item.CurrentLocation || '--' }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="cell-bold">{{ formatWeight(item.WeightKg) }}</div>
+              <div class="cell-sub">{{ item.Packages ?? '--' }} pkgs</div>
+            </td>
+            <td>
+              <span class="age-pill">
+                <i class="ri-time-line"></i>
+                {{ formatAgeInStage(item) }}
+              </span>
+            </td>
+            <td>
+              <div class="cell-bold">{{ (item.EDD | date: 'dd/MM/yyyy') || '--' }}</div>
+            </td>
+            <td>
+              <span
+                class="sd-urgency-pill"
+                [class.is-overdue]="formatTimeToEdd(item.EDD).isOverdue"
+                [class.is-safe]="!formatTimeToEdd(item.EDD).isOverdue">
+                <i [class]="formatTimeToEdd(item.EDD).isOverdue ? 'ri-error-warning-fill' : 'ri-checkbox-circle-fill'"></i>
+                {{ formatTimeToEdd(item.EDD).text }}
+              </span>
+            </td>
+            <td class="sticky-right">
+              <button type="button" class="btn-raise-alert" (click)="openRaiseAlertModal(item)">
+                <i class="ri-alarm-warning-line"></i> Raise Alert
+              </button>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+</div>
 
   <!-- Common Raise Alert Modal -->
   <app-raise-alert-modal #raiseAlertModal></app-raise-alert-modal>

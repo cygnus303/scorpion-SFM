@@ -4,7 +4,7 @@
     <div
       class="csd-stat-card compact theme-blue"
       [class.is-selected]="showManagedCustomers && activeQueryType === 'CustomerWise'"
-      (click)="getManagedCustomers('CustomerWise')">
+      (click)="getManagedCustomers('Customers')">
       <div class="csd-icon-box sm"><i class="ri-group-line"></i></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ dashboardData?.Customers ?? 0 }}</div>
@@ -17,7 +17,7 @@
     <div
       class="csd-stat-card compact theme-green"
       [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'SALES'"
-      (click)="getManagedCustomers('Detail', 'SALES')">
+      (click)="getManagedCustomers('Detail', 'Sales')">
       <div class="csd-icon-box sm"><span class="rupee-symbol">₹</span></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ formatAmount(dashboardData?.TotalSales) }}</div>
@@ -31,7 +31,7 @@
 
     <div class="csd-stat-card compact theme-amber"
     [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'OUTSTANDING'"
-      (click)="getManagedCustomers('Detail', 'OUTSTANDING')">
+      (click)="getManagedCustomers('Detail', 'Outstanding')">
       <div class="csd-icon-box sm"><span class="rupee-symbol">₹</span></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ formatAmount(dashboardData?.TotalOutstanding) }}</div>
@@ -44,7 +44,7 @@
     <div
       class="csd-stat-card compact theme-green"
       [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'ONTIME'"
-      (click)="getManagedCustomers('Detail', 'ONTIME')">
+      (click)="getManagedCustomers('OnTime', 'OnTime')">
       <div class="csd-icon-box sm"><i class="ri-checkbox-circle-line"></i></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ dashboardData?.OnTimeDeliveries ?? 0 }}</div>
@@ -57,7 +57,7 @@
     <div
       class="csd-stat-card compact theme-orange"
       [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'LATE'"
-      (click)="getManagedCustomers('Detail', 'LATE')">
+      (click)="getManagedCustomers('Late', 'Late')">
       <div class="csd-icon-box sm"><i class="ri-line-chart-line"></i></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ dashboardData?.LateDeliveries ?? 0 }}</div>
@@ -69,7 +69,7 @@
 
     <div class="csd-stat-card compact theme-blue"
     [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'SLA'"
-      (click)="getManagedCustomers('Detail', 'SLA')">
+      (click)="getManagedCustomers('SLA', 'SLA')">
       <div class="csd-icon-box sm"><i class="ri-focus-2-line"></i></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ (dashboardData?.SLAPercent ?? 0) | number: '1.1-1' }}%</div>
@@ -154,8 +154,8 @@
 
     <div
       class="csd-stat-card theme-red"
-      [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'MEETINGS'"
-      (click)="getManagedCustomers('Detail', 'MEETINGS')">
+      [class.is-selected]="showManagedCustomers && cardKey === 'MEETINGS'"
+      (click)="getManagedCustomers('Meetings', 'Meetings')">
       <div class="csd-icon-box"><i class="ri-phone-line"></i></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ dashboardData?.MeetingsHeld ?? 0 }}</div>
@@ -170,8 +170,8 @@
   <div class="csd-grid-4">
     <div
       class="csd-stat-card theme-red"
-      [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'COMPLAINTS'"
-      (click)="getManagedCustomers('Detail', 'COMPLAINTS')">
+      [class.is-selected]="showManagedCustomers && cardKey === 'COMPLAINTS'"
+      (click)="getManagedCustomers('Complaints', 'Complaints')">
       <div class="csd-icon-box"><i class="ri-chat-3-line"></i></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ dashboardData?.Complaints ?? 0 }}</div>
@@ -183,8 +183,8 @@
 
     <div
       class="csd-stat-card theme-red"
-      [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'ESCALATED'"
-      (click)="getManagedCustomers('Detail', 'ESCALATED')">
+      [class.is-selected]="showManagedCustomers && cardKey === 'ESCALATED'"
+      (click)="getManagedCustomers('Detail', 'Escalated')">
       <div class="csd-icon-box"><i class="ri-error-warning-line"></i></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ dashboardData?.EscalatedComplaints ?? 0 }}</div>
@@ -196,8 +196,8 @@
 
     <div
       class="csd-stat-card theme-blue"
-      [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'ENQUIRY' && activeResult === 'OPEN'"
-      (click)="getManagedCustomers('Detail', 'ENQUIRY', 'OPEN')">
+      [class.is-selected]="showManagedCustomers && cardKey === 'ENQUIRY' && activeResult === 'OPEN'"
+      (click)="getManagedCustomers('Enquiries', 'Enquiries', 'OPEN')">
       <div class="csd-icon-box"><i class="ri-coupon-3-line"></i></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ dashboardData?.EnquiryTickets ?? 0 }}</div>
@@ -225,7 +225,7 @@
   <div class="csd-sla-card" *ngIf="showManagedCustomers">
     <div class="csd-sla-header">
       <div>
-        <div class="csd-sla-eyebrow" [ngSwitch]="activeCard">
+        <div class="csd-sla-eyebrow" [ngSwitch]="cardKey">
           <ng-container *ngSwitchCase="'SALES'">TARGET / TOTAL SALES DETAIL</ng-container>
           <ng-container *ngSwitchCase="'OUTSTANDING'">OUTSTANDING DETAIL</ng-container>
           <ng-container *ngSwitchCase="'ONTIME'">ON TIME / EARLY DETAIL</ng-container>
@@ -240,7 +240,7 @@
           <ng-container *ngSwitchCase="'NOTIFICATIONS'">NOTIFICATIONS DETAIL</ng-container>
           <ng-container *ngSwitchDefault>CUSTOMER-WISE DETAIL</ng-container>
         </div>
-        <h5 class="csd-sla-title" [ngSwitch]="activeCard">
+        <h5 class="csd-sla-title" [ngSwitch]="cardKey">
           <ng-container *ngSwitchCase="'SALES'">Target / Total Sales</ng-container>
           <ng-container *ngSwitchCase="'OUTSTANDING'">Total Outstanding</ng-container>
           <ng-container *ngSwitchCase="'ONTIME'">On Time / Early Deliveries</ng-container>
@@ -266,45 +266,86 @@
     </div>
 
     <div class="csd-sla-table-wrap no-top-border">
-      <table class="csd-sla-table">
-        <thead *ngIf="detailColumns.length > 0">
+      <table class="csd-sla-table" *ngIf="cardKey === 'MEETINGS'; else defaultDetailTableTpl">
+        <thead>
           <tr>
-            <th *ngFor="let col of detailColumns">{{ col }}</th>
+            <th>MEETING DATE</th>
+            <th>CUSTOMER NAME</th>
+            <th>PERSON MET</th>
+            <th>MOM</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngIf="isCustomersLoading">
-            <td [attr.colspan]="detailColumns.length || 1" class="py-5 text-center">
+            <td colspan="4" class="py-5 text-center">
               <div class="spinner-border text-danger" role="status" style="width: 2rem; height: 2rem;">
                 <span class="visually-hidden">Loading...</span>
               </div>
-              <div class="mt-2 text-muted small">Loading details...</div>
+              <div class="mt-2 text-muted small">Loading meetings...</div>
             </td>
           </tr>
           <ng-container *ngIf="!isCustomersLoading">
             <tr *ngIf="managedCustomersList.length === 0">
-              <td [attr.colspan]="detailColumns.length || 1" class="text-center py-4 text-muted">No records found</td>
+              <td colspan="4" class="text-center py-4 text-muted">No records found</td>
             </tr>
             <tr *ngFor="let row of managedCustomersList">
-              <td *ngFor="let col of detailColumns">
-                <ng-container *ngIf="isStatusColumn(col) && (isActiveStatus(row[col]) || isNonActiveStatus(row[col])); else defaultCellTpl">
-                  <span
-                    class="sla-pill"
-                    [class.sla-pill-achieved]="isActiveStatus(row[col])"
-                    [class.sla-pill-na]="isNonActiveStatus(row[col])">
-                    {{ isActiveStatus(row[col]) ? 'Active' : 'Non-active' }}
-                  </span>
-                </ng-container>
-                <ng-template #defaultCellTpl>{{ formatCellValue(row[col], col) }}</ng-template>
+              <td>{{ row.MeetingDate ? (row.MeetingDate | date: 'dd MMM yyyy') : '-' }}</td>
+              <td class="col-customer">{{ row.CustomerName || '-' }}</td>
+              <td>{{ row.PersonMet || '-' }}</td>
+              <td>
+                <button *ngIf="row.MOM; else noMomTpl" type="button" class="btn-view-mom" (click)="openMomModal(row)">
+                  <i class="ri-file-text-line"></i> View MOM
+                </button>
+                <ng-template #noMomTpl>
+                  <span class="text-muted">-</span>
+                </ng-template>
               </td>
             </tr>
           </ng-container>
         </tbody>
       </table>
+
+      <ng-template #defaultDetailTableTpl>
+        <table class="csd-sla-table">
+          <thead *ngIf="detailColumns.length > 0">
+            <tr>
+              <th *ngFor="let col of detailColumns">{{ col }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="isCustomersLoading">
+              <td [attr.colspan]="detailColumns.length || 1" class="py-5 text-center">
+                <div class="spinner-border text-danger" role="status" style="width: 2rem; height: 2rem;">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+                <div class="mt-2 text-muted small">Loading details...</div>
+              </td>
+            </tr>
+            <ng-container *ngIf="!isCustomersLoading">
+              <tr *ngIf="managedCustomersList.length === 0">
+                <td [attr.colspan]="detailColumns.length || 1" class="text-center py-4 text-muted">No records found</td>
+              </tr>
+              <tr *ngFor="let row of managedCustomersList">
+                <td *ngFor="let col of detailColumns">
+                  <ng-container *ngIf="isStatusColumn(col) && (isActiveStatus(row[col]) || isNonActiveStatus(row[col])); else defaultCellTpl">
+                    <span
+                      class="sla-pill"
+                      [class.sla-pill-achieved]="isActiveStatus(row[col])"
+                      [class.sla-pill-na]="isNonActiveStatus(row[col])">
+                      {{ isActiveStatus(row[col]) ? 'Active' : 'Non-active' }}
+                    </span>
+                  </ng-container>
+                  <ng-template #defaultCellTpl>{{ formatCellValue(row[col], col) }}</ng-template>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </ng-template>
     </div>
 
     <div class="csd-table-footer" *ngIf="!isCustomersLoading">
-      <ng-container [ngSwitch]="activeCard">
+      <ng-container [ngSwitch]="cardKey">
         <ng-container *ngSwitchCase="'SALES'">Total Sales Records:</ng-container>
         <ng-container *ngSwitchCase="'OUTSTANDING'">Total Outstanding Records:</ng-container>
         <ng-container *ngSwitchCase="'ONTIME'">Total On Time / Early:</ng-container>
@@ -321,5 +362,56 @@
       </ng-container>
       <strong>{{ managedCustomersList.length }}</strong>
     </div>
+  </div>
+</div>
+
+<!-- Minutes of Meeting Modal -->
+<div class="mom-modal-backdrop" *ngIf="isMomModalOpen" (click)="closeMomModal()"></div>
+<div class="mom-modal" *ngIf="isMomModalOpen && selectedMom">
+  <div class="mom-modal-head">
+    <div class="mom-head-left">
+      <div class="mom-head-icon">
+        <i class="ri-file-list-3-line"></i>
+      </div>
+      <div>
+        <div class="mom-modal-eyebrow">MINUTES OF MEETING</div>
+        <h5 class="mom-modal-title">{{ selectedMom.customerName }}</h5>
+      </div>
+    </div>
+    <button type="button" class="mom-modal-close" (click)="closeMomModal()" title="Close">
+      <i class="ri-close-line"></i>
+    </button>
+  </div>
+
+  <div class="mom-info-row">
+    <div class="mom-info-chip">
+      <i class="ri-calendar-event-line"></i>
+      <span>{{ selectedMom.meetingDate }}</span>
+    </div>
+    <div class="mom-info-chip">
+      <i class="ri-user-3-line"></i>
+      <span>{{ selectedMom.personMet }}</span>
+    </div>
+    <div class="mom-info-chip chip-code" *ngIf="selectedMom.customerCode">
+      <i class="ri-building-2-line"></i>
+      <span>{{ selectedMom.customerCode }}</span>
+    </div>
+  </div>
+
+  <div class="mom-modal-body">
+    <div class="mom-section-label">
+      <span>DISCUSSION &amp; KEY NOTES</span>
+      <span class="mom-count-pill" *ngIf="selectedMom.points.length > 1">{{ selectedMom.points.length }} points</span>
+    </div>
+    <div class="mom-callout">
+      <div class="mom-point-row" *ngFor="let point of selectedMom.points">
+        <i class="ri-checkbox-circle-fill"></i>
+        <span>{{ point }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="mom-modal-footer">
+    <button type="button" class="btn-mom-done" (click)="closeMomModal()">Close</button>
   </div>
 </div>

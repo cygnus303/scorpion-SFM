@@ -22,6 +22,14 @@ export class CsdDashboard implements OnInit, OnDestroy {
   public activeDay: string = '';
   public managedCustomersList: any[] = [];
   public isCustomersLoading: boolean = false;
+  public isMomModalOpen: boolean = false;
+  public selectedMom: {
+    customerCode: string;
+    customerName: string;
+    meetingDate: string;
+    personMet: string;
+    points: string[];
+  } | null = null;
   private destroy$ = new Subject<void>();
   private apiSubscription?: Subscription;
   private customersSubscription?: Subscription;
@@ -95,6 +103,11 @@ export class CsdDashboard implements OnInit, OnDestroy {
 
   get detailColumns(): string[] {
     return this.managedCustomersList.length > 0 ? Object.keys(this.managedCustomersList[0]) : [];
+  }
+
+  get cardKey(): string {
+    const c = (this.activeCard || '').toUpperCase();
+    return c === 'ENQUIRIES' ? 'ENQUIRY' : c;
   }
 
   getManagedCustomers(queryType: string = 'CustomerWise', card: string = '', result: string = '', day: string = '') {
@@ -189,5 +202,49 @@ export class CsdDashboard implements OnInit, OnDestroy {
       return '₹' + Number(val).toLocaleString('en-IN');
     }
     return val;
+  }
+
+  openMomModal(row: any): void {
+    const rawCust = (row?.CustomerName || '').toString().trim();
+    const cleanedCust = rawCust.replace(/(&amp;|amp;)+/gi, '&').replace(/&+/g, '&');
+    let customerCode = '';
+    let customerName = cleanedCust || 'Minutes of Meeting';
+
+    if (cleanedCust.includes(':')) {
+      const parts = cleanedCust.split(':');
+      customerCode = parts[0].trim();
+      customerName = parts.slice(1).join(':').trim() || customerCode;
+    }
+
+    const rawMom = (row?.MOM || '').toString().trim();
+    const points = rawMom
+      ? rawMom
+          .split(/,(?!\s)(?![^()]*\))/)
+          .map((p: string) => p.trim())
+          .filter(Boolean)
+      : ['No minutes of meeting recorded.'];
+
+    this.selectedMom = {
+      customerCode,
+      customerName,
+      meetingDate: this.formatMomDate(row?.MeetingDate) || '-',
+      personMet: (row?.PersonMet || '-').toString().trim(),
+      points,
+    };
+    this.isMomModalOpen = true;
+  }
+
+  closeMomModal(): void {
+    this.isMomModalOpen = false;
+    this.selectedMom = null;
+  }
+
+  private formatMomDate(dateVal: string): string {
+    if (!dateVal) return '';
+    const d = new Date(dateVal);
+    if (isNaN(d.getTime())) return dateVal;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const day = d.getDate().toString().padStart(2, '0');
+    return `${day} ${months[d.getMonth()]} ${d.getFullYear()}`;
   }
 }
