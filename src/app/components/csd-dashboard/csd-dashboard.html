@@ -3,7 +3,7 @@
   <div class="csd-grid-6">
     <div
       class="csd-stat-card compact theme-blue"
-      [class.is-selected]="showManagedCustomers && activeQueryType === 'CustomerWise'"
+      [class.is-selected]="showManagedCustomers && activeQueryType === 'Customers'"
       (click)="getManagedCustomers('Customers')">
       <div class="csd-icon-box sm"><i class="ri-group-line"></i></div>
       <div class="csd-card-body">
@@ -16,7 +16,7 @@
 
     <div
       class="csd-stat-card compact theme-green"
-      [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'SALES'"
+      [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'Sales'"
       (click)="getManagedCustomers('Detail', 'Sales')">
       <div class="csd-icon-box sm"><span class="rupee-symbol">₹</span></div>
       <div class="csd-card-body">
@@ -30,7 +30,7 @@
     </div>
 
     <div class="csd-stat-card compact theme-amber"
-    [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'OUTSTANDING'"
+    [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'Outstanding'"
       (click)="getManagedCustomers('Detail', 'Outstanding')">
       <div class="csd-icon-box sm"><span class="rupee-symbol">₹</span></div>
       <div class="csd-card-body">
@@ -43,7 +43,7 @@
 
     <div
       class="csd-stat-card compact theme-green"
-      [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'ONTIME'"
+      [class.is-selected]="showManagedCustomers && activeQueryType === 'OnTime' && activeCard === 'OnTime'"
       (click)="getManagedCustomers('OnTime', 'OnTime')">
       <div class="csd-icon-box sm"><i class="ri-checkbox-circle-line"></i></div>
       <div class="csd-card-body">
@@ -56,7 +56,7 @@
 
     <div
       class="csd-stat-card compact theme-orange"
-      [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'LATE'"
+      [class.is-selected]="showManagedCustomers && activeQueryType === 'Late' && activeCard === 'Late'"
       (click)="getManagedCustomers('Late', 'Late')">
       <div class="csd-icon-box sm"><i class="ri-line-chart-line"></i></div>
       <div class="csd-card-body">
@@ -68,7 +68,7 @@
     </div>
 
     <div class="csd-stat-card compact theme-blue"
-    [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'SLA'"
+    [class.is-selected]="showManagedCustomers && activeQueryType === 'SLA' && activeCard === 'SLA'"
       (click)="getManagedCustomers('SLA', 'SLA')">
       <div class="csd-icon-box sm"><i class="ri-focus-2-line"></i></div>
       <div class="csd-card-body">
