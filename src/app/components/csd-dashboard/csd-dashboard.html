@@ -209,8 +209,8 @@
 
     <div
       class="csd-stat-card theme-amber"
-      [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'NOTIFICATIONS'"
-      (click)="getManagedCustomers('Detail', 'NOTIFICATIONS')">
+      [class.is-selected]="showManagedCustomers && activeQueryType === 'NOTIFICATIONS' && activeCard === 'NOTIFICATIONS'"
+      (click)="getManagedCustomers('NOTIFICATIONS', 'NOTIFICATIONS')">
       <div class="csd-icon-box"><i class="ri-notification-3-line"></i></div>
       <div class="csd-card-body">
         <div class="csd-card-value">{{ dashboardData?.UnreadTotal ?? 0 }}</div>
@@ -266,7 +266,7 @@
     </div>
 
     <div class="csd-sla-table-wrap no-top-border">
-      <table class="csd-sla-table" *ngIf="cardKey === 'MEETINGS'; else defaultDetailTableTpl">
+      <table class="csd-sla-table" *ngIf="cardKey === 'MEETINGS'; else checkNotificationsTpl">
         <thead>
           <tr>
             <th>MEETING DATE</th>
@@ -304,6 +304,138 @@
           </ng-container>
         </tbody>
       </table>
+
+      <ng-template #checkNotificationsTpl>
+        <table class="csd-sla-table" *ngIf="cardKey === 'NOTIFICATIONS'; else checkDeliveryTpl">
+          <thead>
+            <tr>
+              <th>WAYBILL</th>
+              <th>CUSTOMER</th>
+              <th>TYPE</th>
+              <th>STATUS</th>
+              <th>SENDER</th>
+              <th>RECEIVED</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="isCustomersLoading">
+              <td colspan="7" class="py-5 text-center">
+                <div class="spinner-border text-danger" role="status" style="width: 2rem; height: 2rem;">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+                <div class="mt-2 text-muted small">Loading notifications...</div>
+              </td>
+            </tr>
+            <ng-container *ngIf="!isCustomersLoading">
+              <tr *ngIf="managedCustomersList.length === 0">
+                <td colspan="7" class="text-center py-4 text-muted">No records found</td>
+              </tr>
+              <ng-container *ngFor="let row of managedCustomersList">
+                <tr>
+                  <td class="col-actual">{{ getField(row, 'Waybill') ?? '-' }}</td>
+                  <td class="col-customer">{{ getField(row, 'Customer') ?? '-' }}</td>
+                  <td>
+                    <span
+                      class="sla-pill"
+                      [class.sla-pill-missed]="(getField(row, 'Type') || '').toString().toUpperCase() === 'ALERT'"
+                      [class.notif-pill-blue]="(getField(row, 'Type') || '').toString().toUpperCase() !== 'ALERT'">
+                      {{ getField(row, 'Type') ?? '-' }}
+                    </span>
+                  </td>
+                  <td>
+                    <span
+                      class="sla-pill"
+                      [class.sla-pill-missed]="(getField(row, 'Status') || '').toString().toUpperCase() === 'OPEN'"
+                      [class.sla-pill-achieved]="(getField(row, 'Status') || '').toString().toUpperCase() === 'REPLIED'"
+                      [class.sla-pill-na]="(getField(row, 'Status') || '').toString().toUpperCase() === 'CLOSED'">
+                      {{ getField(row, 'Status') ?? '-' }}
+                    </span>
+                  </td>
+                  <td>{{ getField(row, 'Sender') ?? '-' }}</td>
+                  <td>{{ formatCellValue(getField(row, 'Received')) }}</td>
+                  <td>
+                    <div class="notif-actions">
+                      <button
+                        type="button"
+                        class="btn-notif-reply"
+                        [disabled]="isAlertClosed(row)"
+                        (click)="openReplyModal(row)">
+                        <i class="ri-reply-line"></i> Reply
+                      </button>
+                      <button
+                        type="button"
+                        class="btn-notif-close"
+                        [disabled]="isAlertClosed(row) || closingAlertId === getField(row, 'AlertID')"
+                        (click)="closeNotificationAlert(row)">
+                        <i *ngIf="closingAlertId === getField(row, 'AlertID')" class="ri-loader-4-line ri-spin"></i>
+                        <span>{{ closingAlertId === getField(row, 'AlertID') ? 'Closing...' : 'Close' }}</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="inline-reply-row" *ngIf="isReplyRowOpen(row)">
+                  <td colspan="7" class="inline-reply-cell">
+                    <div class="inline-reply-title">Reply to {{ getField(row, 'Waybill') }}</div>
+                    <textarea
+                      rows="3"
+                      class="inline-reply-textarea"
+                      [(ngModel)]="replyMessage"
+                      placeholder="Write your reply..."></textarea>
+                    <div class="inline-reply-actions">
+                      <button type="button" class="btn-reply-cancel" (click)="closeReplyModal()">Cancel</button>
+                      <button
+                        type="button"
+                        class="btn-mom-done"
+                        [disabled]="!replyMessage.trim() || isSendingReply"
+                        (click)="sendAlertReply()">
+                        <i *ngIf="isSendingReply" class="ri-loader-4-line ri-spin"></i>
+                        {{ isSendingReply ? 'Sending...' : 'Send Reply' }}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </ng-container>
+            </ng-container>
+          </tbody>
+        </table>
+      </ng-template>
+
+      <ng-template #checkDeliveryTpl>
+        <table class="csd-sla-table" *ngIf="cardKey === 'ONTIME' || cardKey === 'LATE'; else defaultDetailTableTpl">
+          <thead>
+            <tr>
+              <th>CUSTOMER NAME</th>
+              <th>WAYBILL</th>
+              <th>DELIVERY DATE</th>
+              <th>RESULT</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="isCustomersLoading">
+              <td colspan="4" class="py-5 text-center">
+                <div class="spinner-border text-danger" role="status" style="width: 2rem; height: 2rem;">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+                <div class="mt-2 text-muted small">Loading deliveries...</div>
+              </td>
+            </tr>
+            <ng-container *ngIf="!isCustomersLoading">
+              <tr *ngIf="managedCustomersList.length === 0">
+                <td colspan="4" class="text-center py-4 text-muted">No records found</td>
+              </tr>
+              <tr *ngFor="let row of managedCustomersList">
+                <td class="col-customer">
+                  {{ getField(row, 'CustomerCode') ? getField(row, 'CustomerCode') + ' : ' : '' }}{{ getField(row, 'CustomerName') ?? '-' }}
+                </td>
+                <td class="col-actual">{{ getField(row, 'Waybill') ?? '-' }}</td>
+                <td>{{ formatCellValue(getField(row, 'DeliveryDate')) }}</td>
+                <td>{{ getField(row, 'Result') ?? '-' }}</td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </ng-template>
 
       <ng-template #defaultDetailTableTpl>
         <table class="csd-sla-table">

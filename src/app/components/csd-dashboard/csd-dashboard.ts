@@ -1,14 +1,16 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { CommonService } from '../../shared/services/common.service';
 import { ExpenseGeneralService } from '../../shared/services/expense-general.service';
 import { IdentityService } from '../../shared/services/identity.service';
+import { SweetAlertService } from '../../shared/services/sweet-alert.service';
 
 @Component({
   selector: 'app-csd-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './csd-dashboard.html',
   styleUrl: './csd-dashboard.scss',
 })
@@ -30,14 +32,21 @@ export class CsdDashboard implements OnInit, OnDestroy {
     personMet: string;
     points: string[];
   } | null = null;
+  public selectedAlertRow: any = null;
+  public replyMessage: string = '';
+  public isSendingReply: boolean = false;
+  public closingAlertId: any = null;
   private destroy$ = new Subject<void>();
   private apiSubscription?: Subscription;
   private customersSubscription?: Subscription;
+  private replySubscription?: Subscription;
+  private closeSubscription?: Subscription;
 
   constructor(
     private expenseGeneralService: ExpenseGeneralService,
     public commonService: CommonService,
-    private identityService: IdentityService
+    private identityService: IdentityService,
+    private sweetAlertService: SweetAlertService
   ) {}
 
   ngOnInit(): void {
@@ -52,6 +61,8 @@ export class CsdDashboard implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.apiSubscription) {this.apiSubscription.unsubscribe()}
     if (this.customersSubscription) {this.customersSubscription.unsubscribe()}
+    this.replySubscription?.unsubscribe();
+    this.closeSubscription?.unsubscribe();
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -237,6 +248,110 @@ export class CsdDashboard implements OnInit, OnDestroy {
   closeMomModal(): void {
     this.isMomModalOpen = false;
     this.selectedMom = null;
+  }
+
+  getField(row: any, key: string): any {
+    if (!row) return null;
+    if (row[key] !== undefined) return row[key];
+    const target = key.toUpperCase();
+    const matchedKey = Object.keys(row).find((k) => k.toUpperCase() === target);
+    return matchedKey ? row[matchedKey] : null;
+  }
+
+  isAlertClosed(row: any): boolean {
+    return (this.getField(row, 'Status') || '').toString().trim().toUpperCase() === 'CLOSED';
+  }
+
+  isReplyRowOpen(row: any): boolean {
+    if (!this.selectedAlertRow || !row) return false;
+    const selectedId = this.getField(this.selectedAlertRow, 'AlertID');
+    const rowId = this.getField(row, 'AlertID');
+    return selectedId !== null && selectedId !== undefined && selectedId === rowId;
+  }
+
+  openReplyModal(row: any): void {
+    if (this.isAlertClosed(row)) return;
+    if (this.isReplyRowOpen(row)) {
+      this.closeReplyModal();
+      return;
+    }
+    this.selectedAlertRow = row;
+    this.replyMessage = '';
+  }
+
+  closeReplyModal(): void {
+    this.replySubscription?.unsubscribe();
+    this.isSendingReply = false;
+    this.selectedAlertRow = null;
+    this.replyMessage = '';
+  }
+
+  sendAlertReply(): void {
+    const text = this.replyMessage.trim();
+    if (!text || !this.selectedAlertRow || this.isSendingReply) return;
+
+    const alertId = this.getField(this.selectedAlertRow, 'AlertID');
+    const payload = {
+      alertID: alertId ?? null,
+      docketNo: (this.getField(this.selectedAlertRow, 'Waybill') || '').toString(),
+      msgFlag: null,
+      userID: (this.commonService.globalFilters.UserID || this.identityService.getLoggedUserId() || '').toString(),
+      message: text,
+    };
+
+    this.replySubscription?.unsubscribe();
+    this.isSendingReply = true;
+    this.replySubscription = this.expenseGeneralService.alertSubmit(payload).subscribe({
+      next: (res: any) => {
+        this.isSendingReply = false;
+        if (res?.isSuccess) {
+          this.closeReplyModal();
+          this.sweetAlertService.success(res?.msg || res?.message || 'Reply sent successfully');
+          this.getManagedCustomers('NOTIFICATIONS', 'NOTIFICATIONS');
+          this.getDashboardData();
+        } else {
+          this.sweetAlertService.error(res?.msg || res?.message || 'Failed to send reply');
+        }
+      },
+      error: (err: any) => {
+        this.isSendingReply = false;
+        this.sweetAlertService.error(err?.error?.message || err?.error?.msg || 'Failed to send reply');
+      },
+    });
+  }
+
+  closeNotificationAlert(row: any): void {
+    const alertId = this.getField(row, 'AlertID');
+    if (!alertId || this.isAlertClosed(row) || this.closingAlertId === alertId) return;
+
+    this.closeSubscription?.unsubscribe();
+    const payload = {
+      FilterJson: {
+        ReportId: '409',
+        AlertID: String(alertId),
+        UserID: (this.commonService.globalFilters.UserID || this.identityService.getLoggedUserId() || '').toString(),
+      },
+    };
+
+    this.closingAlertId = alertId;
+    this.closeSubscription = this.expenseGeneralService.getDynamicData(payload).subscribe({
+      next: (res: any) => {
+        this.closingAlertId = null;
+        const rowRes = res?.Table1?.[0];
+        const msg = rowRes?.Msg || rowRes?.Message || res?.msg || 'Alert closed successfully';
+        if (rowRes?.isSuccess === false || res?.isSuccess === false) {
+          this.sweetAlertService.error(msg);
+          return;
+        }
+        this.sweetAlertService.success(msg);
+        this.getManagedCustomers('NOTIFICATIONS', 'NOTIFICATIONS');
+        this.getDashboardData();
+      },
+      error: (err: any) => {
+        this.closingAlertId = null;
+        this.sweetAlertService.error(err?.error?.message || err?.error?.msg || 'Failed to close alert');
+      },
+    });
   }
 
   private formatMomDate(dateVal: string): string {
