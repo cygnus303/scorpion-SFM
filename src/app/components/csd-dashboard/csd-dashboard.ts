@@ -184,10 +184,10 @@ export class CsdDashboard implements OnInit, OnDestroy {
 
   isCurrencyColumn(col: string): boolean {
     const c = (col || '').toUpperCase();
-    if (c.includes('OUTSTANDING')) {
+    if (c.includes('OUTSTANDING') || c.includes('SALES')) {
       return true;
     }
-    if (this.activeCard === 'OUTSTANDING') {
+    if (this.cardKey === 'OUTSTANDING') {
       return (
         c.includes('AMOUNT') ||
         c.includes('AMT') ||
@@ -201,6 +201,14 @@ export class CsdDashboard implements OnInit, OnDestroy {
   }
 
   formatCellValue(val: any, col: string = ''): any {
+    const colNormalized = (col || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (this.cardKey === 'OUTSTANDING' && colNormalized === 'ASONDATE') {
+      const today = new Date();
+      const dd = today.getDate().toString().padStart(2, '0');
+      const mm = (today.getMonth() + 1).toString().padStart(2, '0');
+      const yyyy = today.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    }
     if (val === null || val === undefined || val === '') {
       return '-';
     }
@@ -208,6 +216,26 @@ export class CsdDashboard implements OnInit, OnDestroy {
     const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})(?:T.*)?$/);
     if (isoMatch) {
       return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+    }
+    const mmmMatch = str.match(
+      /^(\d{1,2})[\s-]+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[\s-]+(\d{4})(?:.*)?$/i
+    );
+    if (mmmMatch) {
+      const months: Record<string, string> = {
+        JAN: '01',
+        FEB: '02',
+        MAR: '03',
+        APR: '04',
+        MAY: '05',
+        JUN: '06',
+        JUL: '07',
+        AUG: '08',
+        SEP: '09',
+        OCT: '10',
+        NOV: '11',
+        DEC: '12',
+      };
+      return `${mmmMatch[1].padStart(2, '0')}/${months[mmmMatch[2].toUpperCase()]}/${mmmMatch[3]}`;
     }
     if (this.isCurrencyColumn(col) && !isNaN(Number(val))) {
       return '₹' + Number(val).toLocaleString('en-IN');
