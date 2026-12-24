@@ -90,7 +90,7 @@
       <div class="csd-mini-grid">
         <div class="csd-mini-box" 
          [class.is-selected]="showManagedCustomers && activeQueryType === 'Detail' && activeCard === 'PRQ' && !activeResult"
-         (click)="getManagedCustomers('Detail', 'PRQ')">
+         (click)="getManagedCustomers('Detail', 'PRQ', 'ARRANGED')">
           <div class="csd-mini-count">{{ dashboardData?.PrqGenerated ?? 0 }}</div>
           <div class="csd-mini-label">Generated</div>
         </div>
