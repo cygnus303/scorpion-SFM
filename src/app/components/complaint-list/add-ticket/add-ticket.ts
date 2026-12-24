@@ -222,7 +222,20 @@ export class AddTicket {
 
     this.ticketForm.get('complaintDate')?.valueChanges.subscribe(() => this.checkTicketCategory());
     this.ticketForm.get('EDD')?.valueChanges.subscribe(() => this.checkTicketCategory());
+    this.ticketForm.get('moduleType')?.valueChanges.subscribe((moduleType) => this.updateDocketNoValidator(moduleType));
     // this.ticketForm.get('moduleType')?.valueChanges.subscribe(() => this.moduleTypeChanges());
+  }
+
+  updateDocketNoValidator(moduleType: string | null) {
+    const docketNoCtrl = this.ticketForm.get('docketNo');
+    if (!docketNoCtrl) return;
+
+    if (moduleType === 'E') {
+      docketNoCtrl.clearValidators();
+    } else {
+      docketNoCtrl.setValidators([Validators.required]);
+    }
+    docketNoCtrl.updateValueAndValidity({ emitEvent: false });
   }
 
   moduleTypeChanges() {
