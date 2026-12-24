@@ -222,43 +222,70 @@
   </div>
 
   <!-- Detail Card (on summary card click) -->
-  <div class="csd-sla-card" *ngIf="showManagedCustomers">
+  <div
+    class="csd-sla-card"
+    [ngClass]="{
+      'theme-green': cardKey === 'SALES' || cardKey === 'ONTIME',
+      'theme-amber': cardKey === 'OUTSTANDING' || cardKey === 'NOTIFICATIONS',
+      'theme-orange': cardKey === 'LATE',
+      'theme-teal': cardKey === 'PRQ',
+      'theme-red': cardKey === 'MEETINGS' || cardKey === 'COMPLAINTS' || cardKey === 'ESCALATED',
+      'theme-blue': !['SALES', 'ONTIME', 'OUTSTANDING', 'NOTIFICATIONS', 'LATE', 'PRQ', 'MEETINGS', 'COMPLAINTS', 'ESCALATED'].includes(cardKey)
+    }"
+    *ngIf="showManagedCustomers">
     <div class="csd-sla-header">
-      <div>
-        <div class="csd-sla-eyebrow" [ngSwitch]="cardKey">
-          <ng-container *ngSwitchCase="'SALES'">TARGET / TOTAL SALES DETAIL</ng-container>
-          <ng-container *ngSwitchCase="'OUTSTANDING'">OUTSTANDING DETAIL</ng-container>
-          <ng-container *ngSwitchCase="'ONTIME'">ON TIME / EARLY DETAIL</ng-container>
-          <ng-container *ngSwitchCase="'LATE'">LATE DELIVERIES DETAIL</ng-container>
-          <ng-container *ngSwitchCase="'SLA'">SLA % DETAIL</ng-container>
-          <ng-container *ngSwitchCase="'PRQ'">PRQ DETAIL</ng-container>
-          <ng-container *ngSwitchCase="'APPOINTMENT'">APPOINTMENT DELIVERIES DETAIL</ng-container>
-          <ng-container *ngSwitchCase="'MEETINGS'">MEETINGS DETAIL</ng-container>
-          <ng-container *ngSwitchCase="'COMPLAINTS'">COMPLAINTS DETAIL</ng-container>
-          <ng-container *ngSwitchCase="'ESCALATED'">ESCALATED COMPLAINTS DETAIL</ng-container>
-          <ng-container *ngSwitchCase="'ENQUIRY'">ENQUIRY TICKETS DETAIL</ng-container>
-          <ng-container *ngSwitchCase="'NOTIFICATIONS'">NOTIFICATIONS DETAIL</ng-container>
-          <ng-container *ngSwitchDefault>CUSTOMER-WISE DETAIL</ng-container>
+      <div class="csd-detail-head-left">
+        <div class="csd-detail-head-icon" [ngSwitch]="cardKey">
+          <i *ngSwitchCase="'SALES'" class="ri-money-rupee-circle-line"></i>
+          <i *ngSwitchCase="'OUTSTANDING'" class="ri-wallet-3-line"></i>
+          <i *ngSwitchCase="'ONTIME'" class="ri-checkbox-circle-line"></i>
+          <i *ngSwitchCase="'LATE'" class="ri-time-line"></i>
+          <i *ngSwitchCase="'SLA'" class="ri-focus-2-line"></i>
+          <i *ngSwitchCase="'PRQ'" class="ri-stack-line"></i>
+          <i *ngSwitchCase="'APPOINTMENT'" class="ri-calendar-event-line"></i>
+          <i *ngSwitchCase="'MEETINGS'" class="ri-phone-line"></i>
+          <i *ngSwitchCase="'COMPLAINTS'" class="ri-chat-3-line"></i>
+          <i *ngSwitchCase="'ESCALATED'" class="ri-error-warning-line"></i>
+          <i *ngSwitchCase="'ENQUIRY'" class="ri-coupon-3-line"></i>
+          <i *ngSwitchCase="'NOTIFICATIONS'" class="ri-notification-3-line"></i>
+          <i *ngSwitchDefault class="ri-group-line"></i>
         </div>
-        <h5 class="csd-sla-title" [ngSwitch]="cardKey">
-          <ng-container *ngSwitchCase="'SALES'">Target / Total Sales</ng-container>
-          <ng-container *ngSwitchCase="'OUTSTANDING'">Total Outstanding</ng-container>
-          <ng-container *ngSwitchCase="'ONTIME'">On Time / Early Deliveries</ng-container>
-          <ng-container *ngSwitchCase="'LATE'">Late Deliveries</ng-container>
-          <ng-container *ngSwitchCase="'SLA'">SLA %</ng-container>
-          <ng-container *ngSwitchCase="'PRQ'">
-            {{ activeResult === 'CANCELLED' ? 'Cancelled PRQ' : activeResult === 'ASSIGNED' ? 'Assigned PRQ' : activeResult === 'INPROGRESS' ? 'In-Progress PRQ' : 'PRQ Generated' }}
-          </ng-container>
-          <ng-container *ngSwitchCase="'APPOINTMENT'">
-            Appointment Deliveries ({{ activeDay === 'TODAY' ? 'Today' : activeDay === 'TOMORROW' ? 'Tomorrow' : activeDay === 'DAYAFTER' ? 'Day After' : 'Failed' }})
-          </ng-container>
-          <ng-container *ngSwitchCase="'MEETINGS'">Meetings Held</ng-container>
-          <ng-container *ngSwitchCase="'COMPLAINTS'">Complaints</ng-container>
-          <ng-container *ngSwitchCase="'ESCALATED'">Escalated Complaints</ng-container>
-          <ng-container *ngSwitchCase="'ENQUIRY'">Open Enquiry Tickets</ng-container>
-          <ng-container *ngSwitchCase="'NOTIFICATIONS'">Unread Alerts &amp; Notifications</ng-container>
-          <ng-container *ngSwitchDefault>Managed Customers</ng-container>
-        </h5>
+        <div>
+          <div class="csd-sla-eyebrow" [ngSwitch]="cardKey">
+            <ng-container *ngSwitchCase="'SALES'">TARGET / TOTAL SALES DETAIL</ng-container>
+            <ng-container *ngSwitchCase="'OUTSTANDING'">OUTSTANDING DETAIL</ng-container>
+            <ng-container *ngSwitchCase="'ONTIME'">ON TIME / EARLY DETAIL</ng-container>
+            <ng-container *ngSwitchCase="'LATE'">LATE DELIVERIES DETAIL</ng-container>
+            <ng-container *ngSwitchCase="'SLA'">SLA % DETAIL</ng-container>
+            <ng-container *ngSwitchCase="'PRQ'">PRQ DETAIL</ng-container>
+            <ng-container *ngSwitchCase="'APPOINTMENT'">APPOINTMENT DELIVERIES DETAIL</ng-container>
+            <ng-container *ngSwitchCase="'MEETINGS'">MEETINGS DETAIL</ng-container>
+            <ng-container *ngSwitchCase="'COMPLAINTS'">COMPLAINTS DETAIL</ng-container>
+            <ng-container *ngSwitchCase="'ESCALATED'">ESCALATED COMPLAINTS DETAIL</ng-container>
+            <ng-container *ngSwitchCase="'ENQUIRY'">ENQUIRY TICKETS DETAIL</ng-container>
+            <ng-container *ngSwitchCase="'NOTIFICATIONS'">NOTIFICATIONS DETAIL</ng-container>
+            <ng-container *ngSwitchDefault>CUSTOMER-WISE DETAIL</ng-container>
+          </div>
+          <h5 class="csd-sla-title" [ngSwitch]="cardKey">
+            <ng-container *ngSwitchCase="'SALES'">Target / Total Sales</ng-container>
+            <ng-container *ngSwitchCase="'OUTSTANDING'">Total Outstanding</ng-container>
+            <ng-container *ngSwitchCase="'ONTIME'">On Time / Early Deliveries</ng-container>
+            <ng-container *ngSwitchCase="'LATE'">Late Deliveries</ng-container>
+            <ng-container *ngSwitchCase="'SLA'">SLA %</ng-container>
+            <ng-container *ngSwitchCase="'PRQ'">
+              {{ activeResult === 'CANCELLED' ? 'Cancelled PRQ' : activeResult === 'ASSIGNED' ? 'Assigned PRQ' : activeResult === 'INPROGRESS' ? 'In-Progress PRQ' : 'PRQ Generated' }}
+            </ng-container>
+            <ng-container *ngSwitchCase="'APPOINTMENT'">
+              Appointment Deliveries ({{ activeDay === 'TODAY' ? 'Today' : activeDay === 'TOMORROW' ? 'Tomorrow' : activeDay === 'DAYAFTER' ? 'Day After' : 'Failed' }})
+            </ng-container>
+            <ng-container *ngSwitchCase="'MEETINGS'">Meetings Held</ng-container>
+            <ng-container *ngSwitchCase="'COMPLAINTS'">Complaints</ng-container>
+            <ng-container *ngSwitchCase="'ESCALATED'">Escalated Complaints</ng-container>
+            <ng-container *ngSwitchCase="'ENQUIRY'">Open Enquiry Tickets</ng-container>
+            <ng-container *ngSwitchCase="'NOTIFICATIONS'">Unread Alerts &amp; Notifications</ng-container>
+            <ng-container *ngSwitchDefault>Managed Customers</ng-container>
+          </h5>
+        </div>
       </div>
       <button type="button" class="csd-close-btn" (click)="closeManagedCustomers()">
         <i class="ri-close-line"></i> Close
@@ -269,6 +296,7 @@
       <table class="csd-sla-table" *ngIf="cardKey === 'MEETINGS'; else checkNotificationsTpl">
         <thead>
           <tr>
+            <th class="col-index">#</th>
             <th>MEETING DATE</th>
             <th>CUSTOMER NAME</th>
             <th>PERSON MET</th>
@@ -277,20 +305,28 @@
         </thead>
         <tbody>
           <tr *ngIf="isCustomersLoading">
-            <td colspan="4" class="py-5 text-center">
-              <div class="spinner-border text-danger" role="status" style="width: 2rem; height: 2rem;">
+            <td colspan="5" class="csd-state-cell">
+              <div class="spinner-border text-danger" role="status" style="width: 1.85rem; height: 1.85rem;">
                 <span class="visually-hidden">Loading...</span>
               </div>
-              <div class="mt-2 text-muted small">Loading meetings...</div>
+              <div class="csd-state-text">Loading meetings...</div>
             </td>
           </tr>
           <ng-container *ngIf="!isCustomersLoading">
             <tr *ngIf="managedCustomersList.length === 0">
-              <td colspan="4" class="text-center py-4 text-muted">No records found</td>
+              <td colspan="5" class="csd-state-cell">
+                <div class="csd-empty-state">
+                  <i class="ri-inbox-2-line"></i>
+                  <span>No meetings found</span>
+                </div>
+              </td>
             </tr>
-            <tr *ngFor="let row of managedCustomersList">
-              <td>{{ row.MeetingDate ? (row.MeetingDate | date: 'dd MMM yyyy') : '-' }}</td>
-              <td class="col-customer">{{ row.CustomerName || '-' }}</td>
+            <tr *ngFor="let row of managedCustomersList; let i = index">
+              <td class="col-index">{{ i + 1 }}</td>
+              <td class="col-date">{{ row.MeetingDate ? (row.MeetingDate | date: 'dd MMM yyyy') : '-' }}</td>
+              <td class="col-customer col-truncate" [title]="cleanText(row.CustomerName)">
+                {{ cleanText(row.CustomerName) || '-' }}
+              </td>
               <td>{{ row.PersonMet || '-' }}</td>
               <td>
                 <button *ngIf="row.MOM; else noMomTpl" type="button" class="btn-view-mom" (click)="openMomModal(row)">
@@ -309,32 +345,41 @@
         <table class="csd-sla-table" *ngIf="cardKey === 'NOTIFICATIONS'; else checkDeliveryTpl">
           <thead>
             <tr>
+              <th class="col-index">#</th>
               <th>WAYBILL</th>
               <th>CUSTOMER</th>
               <th>TYPE</th>
               <th>STATUS</th>
               <th>SENDER</th>
               <th>RECEIVED</th>
-              <th>Actions</th>
+              <th class="text-end">ACTIONS</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngIf="isCustomersLoading">
-              <td colspan="7" class="py-5 text-center">
-                <div class="spinner-border text-danger" role="status" style="width: 2rem; height: 2rem;">
+              <td colspan="8" class="csd-state-cell">
+                <div class="spinner-border text-danger" role="status" style="width: 1.85rem; height: 1.85rem;">
                   <span class="visually-hidden">Loading...</span>
                 </div>
-                <div class="mt-2 text-muted small">Loading notifications...</div>
+                <div class="csd-state-text">Loading notifications...</div>
               </td>
             </tr>
             <ng-container *ngIf="!isCustomersLoading">
               <tr *ngIf="managedCustomersList.length === 0">
-                <td colspan="7" class="text-center py-4 text-muted">No records found</td>
+                <td colspan="8" class="csd-state-cell">
+                  <div class="csd-empty-state">
+                    <i class="ri-inbox-2-line"></i>
+                    <span>No notifications found</span>
+                  </div>
+                </td>
               </tr>
-              <ng-container *ngFor="let row of managedCustomersList">
+              <ng-container *ngFor="let row of managedCustomersList; let i = index">
                 <tr>
+                  <td class="col-index">{{ i + 1 }}</td>
                   <td class="col-actual">{{ getField(row, 'Waybill') ?? '-' }}</td>
-                  <td class="col-customer">{{ getField(row, 'Customer') ?? '-' }}</td>
+                  <td class="col-customer col-truncate" [title]="cleanText(getField(row, 'Customer'))">
+                    {{ cleanText(getField(row, 'Customer')) || '-' }}
+                  </td>
                   <td>
                     <span
                       class="sla-pill"
@@ -353,9 +398,9 @@
                     </span>
                   </td>
                   <td>{{ getField(row, 'Sender') ?? '-' }}</td>
-                  <td>{{ formatCellValue(getField(row, 'Received')) }}</td>
+                  <td class="col-date">{{ formatCellValue(getField(row, 'Received')) }}</td>
                   <td>
-                    <div class="notif-actions">
+                    <div class="notif-actions justify-content-end">
                       <button
                         type="button"
                         class="btn-notif-reply"
@@ -375,7 +420,7 @@
                   </td>
                 </tr>
                 <tr class="inline-reply-row" *ngIf="isReplyRowOpen(row)">
-                  <td colspan="7" class="inline-reply-cell">
+                  <td colspan="8" class="inline-reply-cell">
                     <div class="inline-reply-title">Reply to {{ getField(row, 'Waybill') }}</div>
                     <textarea
                       rows="3"
@@ -402,9 +447,10 @@
       </ng-template>
 
       <ng-template #checkDeliveryTpl>
-        <table class="csd-sla-table" *ngIf="cardKey === 'ONTIME' || cardKey === 'LATE'; else defaultDetailTableTpl">
+        <table class="csd-sla-table" *ngIf="cardKey === 'ONTIME' || cardKey === 'LATE'; else checkTicketsTpl">
           <thead>
             <tr>
+              <th class="col-index">#</th>
               <th>CUSTOMER NAME</th>
               <th>WAYBILL</th>
               <th>DELIVERY DATE</th>
@@ -413,24 +459,113 @@
           </thead>
           <tbody>
             <tr *ngIf="isCustomersLoading">
-              <td colspan="4" class="py-5 text-center">
-                <div class="spinner-border text-danger" role="status" style="width: 2rem; height: 2rem;">
+              <td colspan="5" class="csd-state-cell">
+                <div class="spinner-border text-danger" role="status" style="width: 1.85rem; height: 1.85rem;">
                   <span class="visually-hidden">Loading...</span>
                 </div>
-                <div class="mt-2 text-muted small">Loading deliveries...</div>
+                <div class="csd-state-text">Loading deliveries...</div>
               </td>
             </tr>
             <ng-container *ngIf="!isCustomersLoading">
               <tr *ngIf="managedCustomersList.length === 0">
-                <td colspan="4" class="text-center py-4 text-muted">No records found</td>
+                <td colspan="5" class="csd-state-cell">
+                  <div class="csd-empty-state">
+                    <i class="ri-inbox-2-line"></i>
+                    <span>No deliveries found</span>
+                  </div>
+                </td>
               </tr>
-              <tr *ngFor="let row of managedCustomersList">
-                <td class="col-customer">
-                  {{ getField(row, 'CustomerCode') ? getField(row, 'CustomerCode') + ' : ' : '' }}{{ getField(row, 'CustomerName') ?? '-' }}
+              <tr *ngFor="let row of managedCustomersList; let i = index">
+                <td class="col-index">{{ i + 1 }}</td>
+                <td
+                  class="col-customer col-truncate"
+                  [title]="(getField(row, 'CustomerCode') ? getField(row, 'CustomerCode') + ' : ' : '') + cleanText(getField(row, 'CustomerName'))">
+                  <span *ngIf="getField(row, 'CustomerCode')" class="cust-code-chip">{{ getField(row, 'CustomerCode') }}</span>
+                  <span class="cust-name-text">{{ cleanText(getField(row, 'CustomerName')) || '-' }}</span>
                 </td>
                 <td class="col-actual">{{ getField(row, 'Waybill') ?? '-' }}</td>
-                <td>{{ formatCellValue(getField(row, 'DeliveryDate')) }}</td>
-                <td>{{ getField(row, 'Result') ?? '-' }}</td>
+                <td class="col-date">{{ formatCellValue(getField(row, 'DeliveryDate')) }}</td>
+                <td>
+                  <span
+                    class="sla-pill"
+                    [class.sla-pill-achieved]="cardKey === 'ONTIME'"
+                    [class.sla-pill-missed]="cardKey === 'LATE'">
+                    {{ getField(row, 'Result') ?? '-' }}
+                  </span>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </ng-template>
+
+      <ng-template #checkTicketsTpl>
+        <table
+          class="csd-sla-table"
+          *ngIf="cardKey === 'COMPLAINTS' || cardKey === 'ESCALATED' || cardKey === 'ENQUIRY'; else defaultDetailTableTpl">
+          <thead>
+            <tr>
+              <th class="col-index">#</th>
+              <th>TICKET NO.</th>
+              <th>CUSTOMER</th>
+              <th>SUBJECT</th>
+              <th>STATUS</th>
+              <th>PRIORITY</th>
+              <th>CREATED</th>
+              <th>LAST UPDATE</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="isCustomersLoading">
+              <td colspan="8" class="csd-state-cell">
+                <div class="spinner-border text-danger" role="status" style="width: 1.85rem; height: 1.85rem;">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+                <div class="csd-state-text">Loading tickets...</div>
+              </td>
+            </tr>
+            <ng-container *ngIf="!isCustomersLoading">
+              <tr *ngIf="managedCustomersList.length === 0">
+                <td colspan="8" class="csd-state-cell">
+                  <div class="csd-empty-state">
+                    <i class="ri-inbox-2-line"></i>
+                    <span>No tickets found</span>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngFor="let row of managedCustomersList; let i = index">
+                <td class="col-index">{{ i + 1 }}</td>
+                <td>
+                  <span class="ticket-id-badge">{{ getField(row, 'TicketNo') ?? '-' }}</span>
+                </td>
+                <td class="col-customer col-truncate" [title]="cleanText(getField(row, 'CustomerName'))">
+                  {{ cleanText(getField(row, 'CustomerName')) || '-' }}
+                </td>
+                <td class="col-truncate" [title]="getField(row, 'Subject') || ''">
+                  {{ getField(row, 'Subject') ?? '-' }}
+                </td>
+                <td>
+                  <span
+                    class="sla-pill"
+                    [class.sla-pill-achieved]="['CLOSED', 'RESOLVED'].includes((getField(row, 'Status') || '').toString().trim().toUpperCase())"
+                    [class.notif-pill-blue]="['IN PROGRESS', 'IN-PROGRESS', 'ASSIGNED'].includes((getField(row, 'Status') || '').toString().trim().toUpperCase())"
+                    [class.sla-pill-missed]="['OPEN', 'ESCALATED'].includes((getField(row, 'Status') || '').toString().trim().toUpperCase())"
+                    [class.sla-pill-na]="!['CLOSED', 'RESOLVED', 'IN PROGRESS', 'IN-PROGRESS', 'ASSIGNED', 'OPEN', 'ESCALATED'].includes((getField(row, 'Status') || '').toString().trim().toUpperCase())">
+                    {{ getField(row, 'Status') ?? '-' }}
+                  </span>
+                </td>
+                <td>
+                  <span
+                    class="priority-badge"
+                    [class.priority-high]="['CRITICAL', 'HIGH'].includes((getField(row, 'Priority') || '').toString().trim().toUpperCase())"
+                    [class.priority-medium]="(getField(row, 'Priority') || '').toString().trim().toUpperCase() === 'MEDIUM'"
+                    [class.priority-low]="(getField(row, 'Priority') || '').toString().trim().toUpperCase() === 'LOW'">
+                    <span class="priority-dot"></span>
+                    {{ getField(row, 'Priority') ?? '-' }}
+                  </span>
+                </td>
+                <td class="col-date">{{ getField(row, 'CreatedOn') ? (getField(row, 'CreatedOn') | date: 'dd MMM yyyy') : '-' }}</td>
+                <td class="col-date">{{ getField(row, 'LastUpdate') ? (getField(row, 'LastUpdate') | date: 'dd MMM yyyy') : '-' }}</td>
               </tr>
             </ng-container>
           </tbody>
@@ -441,24 +576,34 @@
         <table class="csd-sla-table">
           <thead *ngIf="detailColumns.length > 0">
             <tr>
-              <th *ngFor="let col of detailColumns">{{ col }}</th>
+              <th class="col-index">#</th>
+              <th *ngFor="let col of detailColumns">{{ formatColumnHeader(col) }}</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngIf="isCustomersLoading">
-              <td [attr.colspan]="detailColumns.length || 1" class="py-5 text-center">
-                <div class="spinner-border text-danger" role="status" style="width: 2rem; height: 2rem;">
+              <td [attr.colspan]="(detailColumns.length || 0) + 1" class="csd-state-cell">
+                <div class="spinner-border text-danger" role="status" style="width: 1.85rem; height: 1.85rem;">
                   <span class="visually-hidden">Loading...</span>
                 </div>
-                <div class="mt-2 text-muted small">Loading details...</div>
+                <div class="csd-state-text">Loading details...</div>
               </td>
             </tr>
             <ng-container *ngIf="!isCustomersLoading">
               <tr *ngIf="managedCustomersList.length === 0">
-                <td [attr.colspan]="detailColumns.length || 1" class="text-center py-4 text-muted">No records found</td>
+                <td [attr.colspan]="(detailColumns.length || 0) + 1" class="csd-state-cell">
+                  <div class="csd-empty-state">
+                    <i class="ri-inbox-2-line"></i>
+                    <span>No records found</span>
+                  </div>
+                </td>
               </tr>
-              <tr *ngFor="let row of managedCustomersList">
-                <td *ngFor="let col of detailColumns">
+              <tr *ngFor="let row of managedCustomersList; let i = index">
+                <td class="col-index">{{ i + 1 }}</td>
+                <td
+                  *ngFor="let col of detailColumns"
+                  [class.col-customer]="col.toUpperCase().includes('CUSTOMERNAME')"
+                  [class.col-actual]="col.toUpperCase().includes('OUTSTANDING') || col.toUpperCase().includes('SALES') || col.toUpperCase().includes('PRQ') || col.toUpperCase().includes('WAYBILL')">
                   <ng-container *ngIf="isStatusColumn(col) && (isActiveStatus(row[col]) || isNonActiveStatus(row[col])); else defaultCellTpl">
                     <span
                       class="sla-pill"
@@ -477,22 +622,26 @@
     </div>
 
     <div class="csd-table-footer" *ngIf="!isCustomersLoading">
-      <ng-container [ngSwitch]="cardKey">
-        <ng-container *ngSwitchCase="'SALES'">Total Sales Records:</ng-container>
-        <ng-container *ngSwitchCase="'OUTSTANDING'">Total Outstanding Records:</ng-container>
-        <ng-container *ngSwitchCase="'ONTIME'">Total On Time / Early:</ng-container>
-        <ng-container *ngSwitchCase="'LATE'">Total Late Deliveries:</ng-container>
-        <ng-container *ngSwitchCase="'SLA'">Total SLA Records:</ng-container>
-        <ng-container *ngSwitchCase="'PRQ'">Total PRQ:</ng-container>
-        <ng-container *ngSwitchCase="'APPOINTMENT'">Total Appointments:</ng-container>
-        <ng-container *ngSwitchCase="'MEETINGS'">Total Meetings:</ng-container>
-        <ng-container *ngSwitchCase="'COMPLAINTS'">Total Complaints:</ng-container>
-        <ng-container *ngSwitchCase="'ESCALATED'">Total Escalated Complaints:</ng-container>
-        <ng-container *ngSwitchCase="'ENQUIRY'">Total Enquiry Tickets:</ng-container>
-        <ng-container *ngSwitchCase="'NOTIFICATIONS'">Total Notifications:</ng-container>
-        <ng-container *ngSwitchDefault>Total Customers:</ng-container>
-      </ng-container>
-      <strong>{{ managedCustomersList.length }}</strong>
+      <div class="csd-footer-left">
+        <span>
+          <ng-container [ngSwitch]="cardKey">
+            <ng-container *ngSwitchCase="'SALES'">Total Sales Records:</ng-container>
+            <ng-container *ngSwitchCase="'OUTSTANDING'">Total Outstanding Records:</ng-container>
+            <ng-container *ngSwitchCase="'ONTIME'">Total On Time / Early:</ng-container>
+            <ng-container *ngSwitchCase="'LATE'">Total Late Deliveries:</ng-container>
+            <ng-container *ngSwitchCase="'SLA'">Total SLA Records:</ng-container>
+            <ng-container *ngSwitchCase="'PRQ'">Total PRQ:</ng-container>
+            <ng-container *ngSwitchCase="'APPOINTMENT'">Total Appointments:</ng-container>
+            <ng-container *ngSwitchCase="'MEETINGS'">Total Meetings:</ng-container>
+            <ng-container *ngSwitchCase="'COMPLAINTS'">Total Complaints:</ng-container>
+            <ng-container *ngSwitchCase="'ESCALATED'">Total Escalated Complaints:</ng-container>
+            <ng-container *ngSwitchCase="'ENQUIRY'">Total Enquiry Tickets:</ng-container>
+            <ng-container *ngSwitchCase="'NOTIFICATIONS'">Total Notifications:</ng-container>
+            <ng-container *ngSwitchDefault>Total Customers:</ng-container>
+          </ng-container>
+        </span>
+        <span class="csd-footer-count">{{ managedCustomersList.length }}</span>
+      </div>
     </div>
   </div>
 </div>

@@ -200,6 +200,22 @@ export class CsdDashboard implements OnInit, OnDestroy {
     return false;
   }
 
+  formatColumnHeader(col: string): string {
+    return (col || '')
+      .replace(/_/g, ' ')
+      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+      .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+      .trim();
+  }
+
+  cleanText(val: any): string {
+    return (val ?? '')
+      .toString()
+      .trim()
+      .replace(/(&amp;|amp;)+/gi, '&')
+      .replace(/&+/g, '&');
+  }
+
   formatCellValue(val: any, col: string = ''): any {
     const colNormalized = (col || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (this.cardKey === 'OUTSTANDING' && colNormalized === 'ASONDATE') {
@@ -240,12 +256,11 @@ export class CsdDashboard implements OnInit, OnDestroy {
     if (this.isCurrencyColumn(col) && !isNaN(Number(val))) {
       return '₹' + Number(val).toLocaleString('en-IN');
     }
-    return val;
+    return typeof val === 'string' ? this.cleanText(val) : val;
   }
 
   openMomModal(row: any): void {
-    const rawCust = (row?.CustomerName || '').toString().trim();
-    const cleanedCust = rawCust.replace(/(&amp;|amp;)+/gi, '&').replace(/&+/g, '&');
+    const cleanedCust = this.cleanText(row?.CustomerName);
     let customerCode = '';
     let customerName = cleanedCust || 'Minutes of Meeting';
 
