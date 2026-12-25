@@ -49,6 +49,26 @@
   &.is-selected {
     box-shadow: 0 0 0 2px var(--card-top), 0 6px 16px rgba(15, 23, 42, 0.08);
   }
+
+  &.csd-skeleton-card {
+    border-color: #e2e8f0;
+    border-top-color: #e2e8f0;
+    background: #ffffff;
+    cursor: default;
+
+    &:hover {
+      transform: none;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+  }
+}
+
+.csd-skeleton-mini {
+  cursor: default !important;
+
+  &:hover {
+    border-color: rgba(15, 23, 42, 0.06) !important;
+  }
 }
 
 .csd-stat-card {

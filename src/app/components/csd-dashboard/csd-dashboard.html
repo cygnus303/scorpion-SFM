@@ -1,4 +1,54 @@
 <div class="page active fade-in csd-dashboard">
+  <!-- Skeleton Loader for Summary Cards -->
+  <ng-container *ngIf="isLoading">
+    <div class="csd-grid-6">
+      <div class="csd-stat-card compact csd-skeleton-card" *ngFor="let i of [1, 2, 3, 4, 5, 6]">
+        <div class="skeleton" style="width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;"></div>
+        <div class="csd-card-body">
+          <div class="skeleton" style="width: 48%; height: 18px; border-radius: 5px;"></div>
+          <div class="skeleton" style="width: 78%; height: 12px; border-radius: 4px; margin-top: 6px;"></div>
+          <div class="skeleton" style="width: 60%; height: 10px; border-radius: 4px; margin-top: 5px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="csd-grid-3 csd-ops-grid">
+      <div class="csd-breakdown-card csd-skeleton-card" *ngFor="let i of [1, 2]">
+        <div class="csd-breakdown-head">
+          <div class="skeleton" style="width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;"></div>
+          <div class="skeleton" style="width: 130px; height: 14px; border-radius: 5px;"></div>
+        </div>
+        <div class="csd-mini-grid">
+          <div class="csd-mini-box csd-skeleton-mini" *ngFor="let j of [1, 2, 3, 4]">
+            <div class="skeleton" style="width: 28px; height: 16px; border-radius: 4px;"></div>
+            <div class="skeleton" style="width: 52px; height: 10px; border-radius: 4px; margin-top: 6px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="csd-stat-card csd-skeleton-card">
+        <div class="skeleton" style="width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0;"></div>
+        <div class="csd-card-body">
+          <div class="skeleton" style="width: 40%; height: 22px; border-radius: 5px;"></div>
+          <div class="skeleton" style="width: 65%; height: 13px; border-radius: 4px; margin-top: 6px;"></div>
+          <div class="skeleton" style="width: 82%; height: 10px; border-radius: 4px; margin-top: 5px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="csd-grid-4">
+      <div class="csd-stat-card csd-skeleton-card" *ngFor="let i of [1, 2, 3, 4]">
+        <div class="skeleton" style="width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0;"></div>
+        <div class="csd-card-body">
+          <div class="skeleton" style="width: 38%; height: 22px; border-radius: 5px;"></div>
+          <div class="skeleton" style="width: 72%; height: 13px; border-radius: 4px; margin-top: 6px;"></div>
+          <div class="skeleton" style="width: 58%; height: 10px; border-radius: 4px; margin-top: 5px;"></div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="!isLoading">
   <!-- Top 6 Summary Cards in 1 Line -->
   <div class="csd-grid-6">
     <div
@@ -220,6 +270,7 @@
       <i class="ri-arrow-right-s-line csd-chevron"></i>
     </div>
   </div>
+  </ng-container>
 
   <!-- Detail Card (on summary card click) -->
   <div
