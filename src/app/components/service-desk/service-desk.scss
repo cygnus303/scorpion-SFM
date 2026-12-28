@@ -267,8 +267,8 @@
 }
 
 .sd-table-wrap {
-  max-height: calc(100vh - 235px);
-  min-height: 380px;
+  max-height: calc(100vh - 360px);
+  min-height: 280px;
   overflow: auto;
 
   &::-webkit-scrollbar {

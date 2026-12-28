@@ -61,6 +61,26 @@
   }
 }
 
+.csd-stat-card.csd-skeleton-card,
+.csd-breakdown-card.csd-skeleton-card {
+  border-color: #ececec;
+  border-top-color: #ececec;
+  background: #ffffff;
+  cursor: default;
+  pointer-events: none;
+
+  &:hover {
+    transform: none;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+}
+
+.csd-mini-box.csd-skeleton-mini {
+  cursor: default;
+  pointer-events: none;
+  background: #f8fafc;
+}
+
 .csd-stat-card {
   display: flex;
   align-items: center;

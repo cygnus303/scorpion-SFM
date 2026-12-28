@@ -1,4 +1,65 @@
 <div class="page active fade-in csd-dashboard">
+  <!-- Skeleton Loader While Cards API Is Pending -->
+  <ng-container *ngIf="isLoading">
+    <div class="csd-grid-7">
+      <div class="csd-stat-card compact csd-skeleton-card" *ngFor="let i of [1, 2, 3, 4, 5, 6, 7]">
+        <div class="skeleton" style="width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;"></div>
+        <div class="csd-card-body">
+          <div class="skeleton" style="width: 46%; height: 16px; border-radius: 4px;"></div>
+          <div class="skeleton" style="width: 78%; height: 11px; border-radius: 4px; margin-top: 6px;"></div>
+          <div class="skeleton" style="width: 62%; height: 9px; border-radius: 4px; margin-top: 5px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="csd-grid-3 csd-ops-grid">
+      <div class="csd-breakdown-card csd-skeleton-card" *ngFor="let j of [1, 2]">
+        <div class="csd-breakdown-head">
+          <div class="skeleton" style="width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;"></div>
+          <div class="skeleton" style="width: 42%; height: 13px; border-radius: 4px;"></div>
+        </div>
+        <div class="csd-mini-grid">
+          <div class="csd-mini-box csd-skeleton-mini" *ngFor="let m of [1, 2, 3, 4]">
+            <div class="skeleton" style="width: 48%; height: 15px; border-radius: 4px;"></div>
+            <div class="skeleton" style="width: 75%; height: 9px; border-radius: 4px; margin-top: 5px;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="csd-stat-card csd-skeleton-card">
+        <div class="skeleton" style="width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0;"></div>
+        <div class="csd-card-body">
+          <div class="skeleton" style="width: 40%; height: 20px; border-radius: 4px;"></div>
+          <div class="skeleton" style="width: 65%; height: 12px; border-radius: 4px; margin-top: 6px;"></div>
+          <div class="skeleton" style="width: 82%; height: 10px; border-radius: 4px; margin-top: 5px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="csd-grid-4 csd-comm-grid">
+      <div class="csd-breakdown-card csd-skeleton-card">
+        <div class="csd-breakdown-head">
+          <div class="skeleton" style="width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;"></div>
+          <div class="skeleton" style="width: 38%; height: 13px; border-radius: 4px;"></div>
+        </div>
+        <div class="csd-mini-grid cols-5">
+          <div class="csd-mini-box csd-skeleton-mini" *ngFor="let m of [1, 2, 3, 4, 5]">
+            <div class="skeleton" style="width: 48%; height: 15px; border-radius: 4px;"></div>
+            <div class="skeleton" style="width: 72%; height: 9px; border-radius: 4px; margin-top: 5px;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="csd-stat-card csd-skeleton-card" *ngFor="let k of [1, 2]">
+        <div class="skeleton" style="width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0;"></div>
+        <div class="csd-card-body">
+          <div class="skeleton" style="width: 40%; height: 20px; border-radius: 4px;"></div>
+          <div class="skeleton" style="width: 70%; height: 12px; border-radius: 4px; margin-top: 6px;"></div>
+          <div class="skeleton" style="width: 82%; height: 10px; border-radius: 4px; margin-top: 5px;"></div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="!isLoading">
   <!-- Top 7 Summary Cards in 1 Line -->
   <div class="csd-grid-7">
     <div class="csd-stat-card compact theme-blue"
@@ -251,6 +312,7 @@
       <i class="ri-arrow-right-s-line csd-chevron"></i>
     </div>
   </div>
+  </ng-container>
 
   <!-- Detail Card (on summary card click) -->
   <div class="csd-sla-card" *ngIf="showManagedCustomers">
@@ -499,28 +561,190 @@
           </tbody>
         </table>
 
-        <!-- 5. Default Dynamic Table (Customers, Sales, Outstanding, SLA, PRQ, Appointment, Escalated) -->
-        <table class="csd-sla-table" *ngIf="isDefaultDetailTable">
-          <thead *ngIf="detailColumns.length > 0">
+        <!-- 5. Customers Table -->
+        <table class="csd-sla-table" *ngIf="cardKey === 'CUSTOMERS'">
+          <thead>
             <tr>
-              <th *ngFor="let col of detailColumns">{{ col }}</th>
+              <th>CUSTOMER NAME</th>
+              <th>TOTAL BOOKED</th>
+              <th>ON TIME DELIVERY</th>
+              <th>LATE DEL</th>
+              <th>PENDING FOR DELIVERY</th>
+              <th>PORTFOLIO STATUS</th>
+              <th>ACCOUNT VIEW</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngIf="managedCustomersList.length === 0">
-              <td [attr.colspan]="detailColumns.length || 1" class="text-center py-4 text-muted">No records found</td>
+              <td colspan="7" class="text-center py-4 text-muted">No records found</td>
             </tr>
             <tr *ngFor="let row of managedCustomersList">
-              <td *ngFor="let col of detailColumns">
-                <span *ngIf="isStatusColumn(col) && (isActiveStatus(row[col]) || isNonActiveStatus(row[col]))"
-                  class="sla-pill" [class.sla-pill-achieved]="isActiveStatus(row[col])"
-                  [class.sla-pill-na]="isNonActiveStatus(row[col])">
-                  {{ isActiveStatus(row[col]) ? 'Active' : 'Non-active' }}
+              <td class="col-customer">{{ row.CustomerName || '-' }}</td>
+              <td>{{ row.TotalBooked ?? 0 }}</td>
+              <td>{{ row.OnTimeDel ?? 0 }}</td>
+              <td>{{ row.LateDel ?? 0 }}</td>
+              <td>{{ row.PendingForDel ?? 0 }}</td>
+              <td>
+                <span class="sla-pill" [class.sla-pill-achieved]="isActiveStatus(row.PortfolioStatus)"
+                  [class.sla-pill-na]="isNonActiveStatus(row.PortfolioStatus)">
+                  {{ isActiveStatus(row.PortfolioStatus) ? 'Active' : (isNonActiveStatus(row.PortfolioStatus) ? 'Non-active' : (row.PortfolioStatus || '-')) }}
                 </span>
-                <ng-container
-                  *ngIf="!(isStatusColumn(col) && (isActiveStatus(row[col]) || isNonActiveStatus(row[col])))">
-                  {{ formatCellValue(row[col], col) }}
-                </ng-container>
+              </td>
+              <td>{{ row.AccountView || '-' }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 6. Sales Table -->
+        <table class="csd-sla-table" *ngIf="cardKey === 'SALES'">
+          <thead>
+            <tr>
+              <th>CUSTOMER CODE</th>
+              <th>CUSTOMER NAME</th>
+              <th>TARGET SALES</th>
+              <th>TOTAL SALES</th>
+              <th>ACHIEVEMENT</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="managedCustomersList.length === 0">
+              <td colspan="6" class="text-center py-4 text-muted">No records found</td>
+            </tr>
+            <tr *ngFor="let row of managedCustomersList">
+              <td>{{ row.CustomerCode || row.CUSTOMERCODE || '-' }}</td>
+              <td class="col-customer">{{ row.CustomerName || row.CUSTOMERNAME || '-' }}</td>
+              <td>{{ formatRs(row.TargetSales ?? row.TARGETSALES) }}</td>
+              <td>{{ formatRs(row.TotalSales ?? row.TOTALSALES) }}</td>
+              <td>{{ row.Achievement ?? row.ACHIEVEMENT ?? '-' }}</td>
+              <td>
+                <span class="sla-pill" [class.sla-pill-achieved]="isActiveStatus(row.Status ?? row.STATUS)"
+                  [class.sla-pill-na]="isNonActiveStatus(row.Status ?? row.STATUS)">
+                  {{ isActiveStatus(row.Status ?? row.STATUS) ? 'Active' : (isNonActiveStatus(row.Status ?? row.STATUS) ? 'Non-active' : (row.Status || row.STATUS || '-')) }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 7. Outstanding Table -->
+        <table class="csd-sla-table" *ngIf="cardKey === 'OUTSTANDING'">
+          <thead>
+            <tr>
+              <th>CUSTOMER NAME</th>
+              <th>OUTSTANDING / UNPAID INVOICE VALUE</th>
+              <th>AS ON DATE</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="managedCustomersList.length === 0">
+              <td colspan="4" class="text-center py-4 text-muted">No records found</td>
+            </tr>
+            <tr *ngFor="let row of managedCustomersList">
+              <td class="col-customer">{{ row['Customer Name'] || '-' }}</td>
+              <td>{{ formatRs(row['Outstanding/Unpaid Invoice Value']) }}</td>
+              <td>{{ currentDateStr }}</td>
+              <td>
+                <span class="sla-pill" [class.sla-pill-achieved]="isActiveStatus(row.Status)"
+                  [class.sla-pill-na]="isNonActiveStatus(row.Status)">
+                  {{ isActiveStatus(row.Status) ? 'Active' : (isNonActiveStatus(row.Status) ? 'Non-active' : (row.Status || '-')) }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 8. SLA Table -->
+        <table class="csd-sla-table" *ngIf="cardKey === 'SLA'">
+          <thead>
+            <tr>
+              <th>CUSTOMER NAME</th>
+              <th>ON TIME DELIVERIES</th>
+              <th>LATE</th>
+              <th>ACTUAL SLA</th>
+              <th>TARGET SLA</th>
+              <th>ACHIEVEMENT</th>
+              <th>ACTUAL VS TARGET</th>
+              <th>REVIEW</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="managedCustomersList.length === 0">
+              <td colspan="8" class="text-center py-4 text-muted">No records found</td>
+            </tr>
+            <tr *ngFor="let row of managedCustomersList">
+              <td class="col-customer">{{ row.CustomerName || '-' }}</td>
+              <td>{{ row.OnTimeDeliveries ?? 0 }}</td>
+              <td>{{ row.Late ?? 0 }}</td>
+              <td>{{ row.ActualSLA != null ? row.ActualSLA + '%' : '-' }}</td>
+              <td>{{ row.TargetSLA ?? '-' }}</td>
+              <td>{{ row.Achievement ?? '-' }}</td>
+              <td>{{ row.ActualVsTarget ?? '-' }}</td>
+              <td>{{ row.Review || '-' }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 9. PRQ Table -->
+        <table class="csd-sla-table" *ngIf="cardKey === 'PRQ'">
+          <thead>
+            <tr>
+              <th>PRQ NUMBER</th>
+              <th>CUSTOMER NAME</th>
+              <th>GENERATED BY</th>
+              <th>STATUS</th>
+              <th>EVENT DATE</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="managedCustomersList.length === 0">
+              <td colspan="5" class="text-center py-4 text-muted">No records found</td>
+            </tr>
+            <tr *ngFor="let row of managedCustomersList">
+              <td class="col-actual">{{ row.PRQNumber || '-' }}</td>
+              <td class="col-customer">{{ row.CustomerName || '-' }}</td>
+              <td>{{ row.GeneratedBy || '-' }}</td>
+              <td>
+                <span class="sla-pill"
+                  [class.sla-pill-achieved]="row.Status?.toUpperCase() === 'ARRANGED' || row.Status?.toUpperCase() === 'ASSIGNED'"
+                  [class.priority-medium]="row.Status?.toUpperCase() === 'INPROGRESS' || row.Status?.toUpperCase() === 'IN-PROGRESS'"
+                  [class.sla-pill-missed]="row.Status?.toUpperCase() === 'CANCELLED'">
+                  {{ row.Status || '-' }}
+                </span>
+              </td>
+              <td>{{ row.EventDate ? (row.EventDate | date: 'dd/MM/yyyy') : '-' }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 10. Appointment Deliveries Table -->
+        <table class="csd-sla-table" *ngIf="cardKey === 'APPOINTMENT'">
+          <thead>
+            <tr>
+              <th>APPOINTMENT NUMBER</th>
+              <th>CUSTOMER NAME</th>
+              <th>APPOINTMENT DATE</th>
+              <th>GENERATED BY</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="managedCustomersList.length === 0">
+              <td colspan="5" class="text-center py-4 text-muted">No records found</td>
+            </tr>
+            <tr *ngFor="let row of managedCustomersList">
+              <td class="col-actual">{{ row.AppointmentNumber || '-' }}</td>
+              <td class="col-customer">{{ row.CustomerName || '-' }}</td>
+              <td>{{ row.AppointmentDate ? (row.AppointmentDate | date: 'dd/MM/yyyy') : '-' }}</td>
+              <td>{{ row.GeneratedBy || '-' }}</td>
+              <td>
+                <span class="sla-pill"
+                  [class.priority-medium]="row.Status?.toUpperCase() === 'PENDING'"
+                  [class.sla-pill-missed]="row.Status?.toUpperCase() === 'FAILED'"
+                  [class.sla-pill-achieved]="row.Status?.toUpperCase() === 'DELIVERED' || row.Status?.toUpperCase() === 'COMPLETED'">
+                  {{ row.Status || '-' }}
+                </span>
               </td>
             </tr>
           </tbody>

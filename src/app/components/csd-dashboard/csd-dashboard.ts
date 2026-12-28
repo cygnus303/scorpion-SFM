@@ -17,7 +17,7 @@ import { RaiseAlertModal } from '../../shared/components/raise-alert-modal/raise
 })
 export class CsdDashboard implements OnInit, OnDestroy {
   public dashboardData: any = {};
-  public isLoading: boolean = false;
+  public isLoading: boolean = true;
   public showManagedCustomers: boolean = false;
   public activeQueryType: string = '';
   public activeCard: string = '';
@@ -123,15 +123,23 @@ export class CsdDashboard implements OnInit, OnDestroy {
     return this.managedCustomersList.length > 0 ? Object.keys(this.managedCustomersList[0]) : [];
   }
 
+  formatRs(val: any): string {
+    if (val === null || val === undefined || val === '' || isNaN(Number(val))) return '-';
+    return '₹' + Number(val).toLocaleString('en-IN');
+  }
+
+  get currentDateStr(): string {
+    const today = new Date();
+    const dd = today.getDate().toString().padStart(2, '0');
+    const mm = (today.getMonth() + 1).toString().padStart(2, '0');
+    return `${dd}/${mm}/${today.getFullYear()}`;
+  }
+
   get cardKey(): string {
-    const c = (this.activeCard || '').toUpperCase();
+    const c = (this.activeCard || this.activeQueryType || '').toUpperCase();
     if (c === 'ENQUIRIES') return 'ENQUIRY';
     if (c === 'PENDINGDELIVERY') return 'PENDING';
     return c;
-  }
-
-  get isDefaultDetailTable(): boolean {
-    return !['MEETINGS', 'NOTIFICATIONS', 'ONTIME', 'LATE', 'PENDING', 'COMPLAINTS', 'ESCALATED', 'ENQUIRY'].includes(this.cardKey);
   }
 
   get detailMeta(): { eyebrow: string; title: string; footerLabel: string; totalCount: number } {
