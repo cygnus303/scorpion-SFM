@@ -73,6 +73,7 @@ export class EddRiskTracker implements OnInit, OnDestroy {
   // Shipments slide-over drawer state
   public isDrawerOpen: boolean = false;
   public isShipmentsLoading: boolean = false;
+  public isAllCustomersDrawer: boolean = false;
   public drawerCustomerName: string = '';
   public drawerSubtitle: string = '';
   public shipmentSearchText: string = '';
@@ -195,6 +196,7 @@ export class EddRiskTracker implements OnInit, OnDestroy {
     return this.shipmentList.filter(
       (s) =>
         (s.Waybill || '').toString().toLowerCase().includes(q) ||
+        (s.CustomerName || '').toString().toLowerCase().includes(q) ||
         (s.Origin || '').toString().toLowerCase().includes(q) ||
         (s.Destination || '').toString().toLowerCase().includes(q) ||
         (s.CurrentLocation || '').toString().toLowerCase().includes(q) ||
@@ -202,25 +204,34 @@ export class EddRiskTracker implements OnInit, OnDestroy {
     );
   }
 
-  public openShipmentsDrawer(row: EddCustomerRow, subtitle: string): void {
+  public openShipmentsDrawer(row: EddCustomerRow | null, subtitle: string, bucket: number | null = null): void {
     if (this.shipmentsSubscription) {
       this.shipmentsSubscription.unsubscribe();
     }
 
-    this.drawerCustomerName = row.customerName;
+    this.isAllCustomersDrawer = !row;
+    this.drawerCustomerName = row ? row.customerName : 'All Customers';
     this.drawerSubtitle = subtitle;
     this.shipmentSearchText = '';
     this.shipmentList = [];
     this.isDrawerOpen = true;
     this.isShipmentsLoading = true;
 
+    const filterJson: any = {
+      ReportId: '405',
+      UserId: this.commonService.globalFilters.UserID.toString(),
+      QueryType: 'Shipments',
+    };
+
+    if (row?.customerCode) {
+      filterJson.CustomerCode = row.customerCode;
+    }
+    if (bucket !== null && bucket !== undefined) {
+      filterJson.Bucket = bucket;
+    }
+
     const payload = {
-      FilterJson: {
-        ReportId: '405',
-        UserId: this.commonService.globalFilters.UserID.toString(),
-        QueryType: 'Shipments',
-        CustomerCode: row.customerCode || '',
-      },
+      FilterJson: filterJson,
     };
 
     this.shipmentsSubscription = this.expenseGeneralService.getDynamicData(payload).subscribe({

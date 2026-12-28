@@ -11,6 +11,14 @@
       </div>
     </div>
     <div class="sd-view-right">
+      <button
+        *ngIf="selectedGroup"
+        type="button"
+        class="sd-show-all-btn"
+        (click)="selectedGroup = null">
+        <i class="ri-layout-grid-line"></i>
+        Show All
+      </button>
       <span class="sd-meta-pill">Assigned customer portfolio</span>
       <span class="sd-meta-pill">{{ serviceCount?.Customers ?? customerRows.length }} customers</span>
       <span class="sd-meta-pill">{{ serviceCount?.ActiveShipments ?? 0 }} active shipments</span>
@@ -131,66 +139,117 @@
 
   <!-- Customer Stage & Aging Matrix Table -->
   <div class="sd-table-card">
+    <div class="sd-table-toolbar">
+      <div class="sd-toolbar-left">
+        <span class="sd-stage-tag" [ngClass]="selectedGroupMeta.tagClass">
+          <span class="tag-dot"></span>
+          {{ selectedGroupMeta.label }}
+        </span>
+        <span class="sd-count-meta">
+          <strong>{{ displayedCustomerRows.length }}</strong> of {{ customerRows.length }} customers
+        </span>
+        <button
+          *ngIf="selectedGroup"
+          type="button"
+          class="sd-toggle-chip"
+          [class.is-on]="showOnlyNonZero"
+          (click)="showOnlyNonZero = !showOnlyNonZero">
+          <i [class]="showOnlyNonZero ? 'ri-filter-fill' : 'ri-filter-line'"></i>
+          With Shipments Only
+        </button>
+      </div>
+      <div class="sd-toolbar-right">
+        <div class="sd-toolbar-search">
+          <i class="ri-search-line search-ic"></i>
+          <input
+            type="text"
+            [(ngModel)]="customerSearchText"
+            placeholder="Search customer code or name..." />
+          <button
+            type="button"
+            class="search-clear"
+            *ngIf="customerSearchText"
+            (click)="customerSearchText = ''"
+            title="Clear">
+            <i class="ri-close-line"></i>
+          </button>
+        </div>
+        <button
+          *ngIf="selectedGroup"
+          type="button"
+          class="sd-reset-btn"
+          (click)="selectedGroup = null; showOnlyNonZero = false">
+          <i class="ri-layout-grid-line"></i> Show All
+        </button>
+      </div>
+    </div>
+
     <div class="sd-table-wrap">
-      <table class="sd-table">
+      <table class="sd-table" [class.is-filtered]="!!selectedGroup">
         <thead>
           <tr>
-            <th rowspan="2" class="th-customer">CUSTOMER NAME</th>
+            <th [attr.rowspan]="hasSubHeaderRow ? 2 : 1" class="th-customer">CUSTOMER NAME</th>
 
-            <th colspan="4" class="th-group th-blue" [class.is-highlight]="selectedGroup === 'booking'">
+            <th *ngIf="isGroupVisible('booking')" colspan="4" class="th-group th-blue" [class.is-highlight]="selectedGroup === 'booking'">
               <div class="th-group-title">BOOKING STOCK</div>
               <span class="th-pill">{{ totals.booking }} shipments</span>
             </th>
 
-            <th colspan="4" class="th-group th-neutral" [class.is-highlight]="selectedGroup === 'transhipment'">
+            <th *ngIf="isGroupVisible('transhipment')" colspan="4" class="th-group th-neutral" [class.is-highlight]="selectedGroup === 'transhipment'">
               <div class="th-group-title">TRANSHIPMENT STOCK</div>
               <span class="th-pill">{{ totals.transhipment }} shipments</span>
             </th>
 
-            <th colspan="4" class="th-group th-blue" [class.is-highlight]="selectedGroup === 'delivery'">
+            <th *ngIf="isGroupVisible('delivery')" colspan="4" class="th-group th-blue" [class.is-highlight]="selectedGroup === 'delivery'">
               <div class="th-group-title">DELIVERY STOCK</div>
               <span class="th-pill">{{ totals.delivery }} shipments</span>
             </th>
 
-            <th rowspan="2" class="th-group th-amber" [class.is-highlight]="selectedGroup === 'failed'">
+            <th *ngIf="isGroupVisible('failed')" [attr.rowspan]="hasSubHeaderRow ? 2 : 1" class="th-group th-amber" [class.is-highlight]="selectedGroup === 'failed'">
               <div class="th-group-title">FAILED DELIVERIES</div>
               <span class="th-pill">{{ totals.failed }} shipments</span>
               <div class="th-sub-buckets">0-24 · 24-48 · 48h-7d</div>
             </th>
 
-            <th rowspan="2" class="th-group th-red" [class.is-highlight]="selectedGroup === 'critical'">
+            <th *ngIf="isGroupVisible('critical')" [attr.rowspan]="hasSubHeaderRow ? 2 : 1" class="th-group th-red" [class.is-highlight]="selectedGroup === 'critical'">
               <div class="th-group-title">CRITICAL FAILED</div>
               <span class="th-pill">{{ totals.critical }} shipments</span>
               <div class="th-sub-buckets">7-15d · 15-30d · 30d+</div>
             </th>
 
-            <th rowspan="2" class="th-group th-peach" [class.is-highlight]="selectedGroup === 'demurrage'">
+            <th *ngIf="isGroupVisible('demurrage')" [attr.rowspan]="hasSubHeaderRow ? 2 : 1" class="th-group th-peach" [class.is-highlight]="selectedGroup === 'demurrage'">
               <div class="th-group-title">UNREALISED DEMURRAGE</div>
               <span class="th-pill">{{ formatCardInr(totals.demurrage) }}</span>
             </th>
           </tr>
 
-          <tr class="th-sub-row">
-            <th class="th-sub th-blue-sub">0-24H</th>
-            <th class="th-sub th-blue-sub">24-48H</th>
-            <th class="th-sub th-blue-sub">&gt;48H</th>
-            <th class="th-sub th-blue-sub th-border-right">TOTAL</th>
+          <tr class="th-sub-row" *ngIf="hasSubHeaderRow">
+            <ng-container *ngIf="isGroupVisible('booking')">
+              <th class="th-sub th-blue-sub">0-24H</th>
+              <th class="th-sub th-blue-sub">24-48H</th>
+              <th class="th-sub th-blue-sub">&gt;48H</th>
+              <th class="th-sub th-blue-sub th-border-right">TOTAL</th>
+            </ng-container>
 
-            <th class="th-sub th-neutral-sub">0-24H</th>
-            <th class="th-sub th-neutral-sub">24-48H</th>
-            <th class="th-sub th-neutral-sub">&gt;48H</th>
-            <th class="th-sub th-neutral-sub th-border-right">TOTAL</th>
+            <ng-container *ngIf="isGroupVisible('transhipment')">
+              <th class="th-sub th-neutral-sub">0-24H</th>
+              <th class="th-sub th-neutral-sub">24-48H</th>
+              <th class="th-sub th-neutral-sub">&gt;48H</th>
+              <th class="th-sub th-neutral-sub th-border-right">TOTAL</th>
+            </ng-container>
 
-            <th class="th-sub th-blue-sub">0-24H</th>
-            <th class="th-sub th-blue-sub">24-48H</th>
-            <th class="th-sub th-blue-sub">&gt;48H</th>
-            <th class="th-sub th-blue-sub th-border-right">TOTAL</th>
+            <ng-container *ngIf="isGroupVisible('delivery')">
+              <th class="th-sub th-blue-sub">0-24H</th>
+              <th class="th-sub th-blue-sub">24-48H</th>
+              <th class="th-sub th-blue-sub">&gt;48H</th>
+              <th class="th-sub th-blue-sub th-border-right">TOTAL</th>
+            </ng-container>
           </tr>
         </thead>
 
         <tbody>
           <tr *ngIf="isTableLoading">
-            <td colspan="16" style="text-align: center; padding: 36px;">
+            <td [attr.colspan]="visibleTableColSpan" style="text-align: center; padding: 36px;">
               <div class="spinner-border spinner-border-sm text-primary" role="status">
                 <span class="visually-hidden">Loading...</span>
               </div>
@@ -198,123 +257,134 @@
             </td>
           </tr>
 
-          <tr *ngIf="!isTableLoading && customerRows.length === 0">
-            <td colspan="16" style="text-align: center; padding: 36px; font-size: 12px; color: #94a3b8;">
+          <tr *ngIf="!isTableLoading && displayedCustomerRows.length === 0">
+            <td [attr.colspan]="visibleTableColSpan" style="text-align: center; padding: 36px; font-size: 12px; color: #94a3b8;">
               No data found
             </td>
           </tr>
 
-          <ng-container *ngIf="!isTableLoading && customerRows.length > 0">
-          <tr *ngFor="let row of customerRows">
-            <td class="col-customer">{{row.customerCode}}: {{ row.customerName }}</td>
+          <ng-container *ngIf="!isTableLoading && displayedCustomerRows.length > 0">
+          <tr *ngFor="let row of displayedCustomerRows" [class.is-active-row]="isRowActive(row)">
+            <td class="col-customer">
+              <div class="cust-cell-wrap">
+                <span class="cust-code" *ngIf="row.customerCode">{{ row.customerCode }}</span>
+                <span class="cust-name" [title]="row.customerName">{{ row.customerName }}</span>
+              </div>
+            </td>
 
             <!-- Booking Stock -->
-            <td>
-              <span
-                class="age-box blue"
-                [class.is-zero]="row.booking.h0To24 === 0"
-                [class.is-clickable]="row.booking.h0To24 > 0"
-                (click)="row.booking.h0To24 > 0 && openShipmentsDrawer(row, 'BOOKING', 1, 'Booking Stock 0-24 Hours')">
-                {{ row.booking.h0To24 }}
-              </span>
-            </td>
-            <td>
-              <span
-                class="age-box blue"
-                [class.is-zero]="row.booking.h24To48 === 0"
-                [class.is-clickable]="row.booking.h24To48 > 0"
-                (click)="row.booking.h24To48 > 0 && openShipmentsDrawer(row, 'BOOKING', 2, 'Booking Stock 24-48 Hours')">
-                {{ row.booking.h24To48 }}
-              </span>
-            </td>
-            <td>
-              <span
-                class="age-box blue"
-                [class.is-zero]="row.booking.h48Plus === 0"
-                [class.is-clickable]="row.booking.h48Plus > 0"
-                (click)="row.booking.h48Plus > 0 && openShipmentsDrawer(row, 'BOOKING', 3, 'Booking Stock >48 Hours')">
-                {{ row.booking.h48Plus }}
-              </span>
-            </td>
-            <td
-              class="col-stage-total col-border-right"
-              [class.is-clickable]="row.booking.total > 0"
-              (click)="row.booking.total > 0 && openShipmentsDrawer(row, 'BOOKING', null, 'Booking Stock')">
-              {{ row.booking.total }}
-            </td>
+            <ng-container *ngIf="isGroupVisible('booking')">
+              <td>
+                <span
+                  class="age-box blue"
+                  [class.is-zero]="row.booking.h0To24 === 0"
+                  [class.is-clickable]="row.booking.h0To24 > 0"
+                  (click)="row.booking.h0To24 > 0 && openShipmentsDrawer(row, 'BOOKING', 1, 'Booking Stock 0-24 Hours')">
+                  {{ row.booking.h0To24 }}
+                </span>
+              </td>
+              <td>
+                <span
+                  class="age-box blue"
+                  [class.is-zero]="row.booking.h24To48 === 0"
+                  [class.is-clickable]="row.booking.h24To48 > 0"
+                  (click)="row.booking.h24To48 > 0 && openShipmentsDrawer(row, 'BOOKING', 2, 'Booking Stock 24-48 Hours')">
+                  {{ row.booking.h24To48 }}
+                </span>
+              </td>
+              <td>
+                <span
+                  class="age-box blue"
+                  [class.is-zero]="row.booking.h48Plus === 0"
+                  [class.is-clickable]="row.booking.h48Plus > 0"
+                  (click)="row.booking.h48Plus > 0 && openShipmentsDrawer(row, 'BOOKING', 3, 'Booking Stock >48 Hours')">
+                  {{ row.booking.h48Plus }}
+                </span>
+              </td>
+              <td
+                class="col-stage-total col-border-right"
+                [class.is-clickable]="row.booking.total > 0"
+                (click)="row.booking.total > 0 && openShipmentsDrawer(row, 'BOOKING', null, 'Booking Stock')">
+                {{ row.booking.total }}
+              </td>
+            </ng-container>
 
             <!-- Transhipment Stock -->
-            <td>
-              <span
-                class="age-box blue"
-                [class.is-zero]="row.transhipment.h0To24 === 0"
-                [class.is-clickable]="row.transhipment.h0To24 > 0"
-                (click)="row.transhipment.h0To24 > 0 && openShipmentsDrawer(row, 'TRANSHIPMENT', 1, 'Transhipment Stock 0-24 Hours')">
-                {{ row.transhipment.h0To24 }}
-              </span>
-            </td>
-            <td>
-              <span
-                class="age-box blue"
-                [class.is-zero]="row.transhipment.h24To48 === 0"
-                [class.is-clickable]="row.transhipment.h24To48 > 0"
-                (click)="row.transhipment.h24To48 > 0 && openShipmentsDrawer(row, 'TRANSHIPMENT', 2, 'Transhipment Stock 24-48 Hours')">
-                {{ row.transhipment.h24To48 }}
-              </span>
-            </td>
-            <td>
-              <span
-                class="age-box blue"
-                [class.is-zero]="row.transhipment.h48Plus === 0"
-                [class.is-clickable]="row.transhipment.h48Plus > 0"
-                (click)="row.transhipment.h48Plus > 0 && openShipmentsDrawer(row, 'TRANSHIPMENT', 3, 'Transhipment Stock >48 Hours')">
-                {{ row.transhipment.h48Plus }}
-              </span>
-            </td>
-            <td
-              class="col-stage-total col-border-right"
-              [class.is-clickable]="row.transhipment.total > 0"
-              (click)="row.transhipment.total > 0 && openShipmentsDrawer(row, 'TRANSHIPMENT', null, 'Transhipment Stock')">
-              {{ row.transhipment.total }}
-            </td>
+            <ng-container *ngIf="isGroupVisible('transhipment')">
+              <td>
+                <span
+                  class="age-box blue"
+                  [class.is-zero]="row.transhipment.h0To24 === 0"
+                  [class.is-clickable]="row.transhipment.h0To24 > 0"
+                  (click)="row.transhipment.h0To24 > 0 && openShipmentsDrawer(row, 'TRANSHIPMENT', 1, 'Transhipment Stock 0-24 Hours')">
+                  {{ row.transhipment.h0To24 }}
+                </span>
+              </td>
+              <td>
+                <span
+                  class="age-box blue"
+                  [class.is-zero]="row.transhipment.h24To48 === 0"
+                  [class.is-clickable]="row.transhipment.h24To48 > 0"
+                  (click)="row.transhipment.h24To48 > 0 && openShipmentsDrawer(row, 'TRANSHIPMENT', 2, 'Transhipment Stock 24-48 Hours')">
+                  {{ row.transhipment.h24To48 }}
+                </span>
+              </td>
+              <td>
+                <span
+                  class="age-box blue"
+                  [class.is-zero]="row.transhipment.h48Plus === 0"
+                  [class.is-clickable]="row.transhipment.h48Plus > 0"
+                  (click)="row.transhipment.h48Plus > 0 && openShipmentsDrawer(row, 'TRANSHIPMENT', 3, 'Transhipment Stock >48 Hours')">
+                  {{ row.transhipment.h48Plus }}
+                </span>
+              </td>
+              <td
+                class="col-stage-total col-border-right"
+                [class.is-clickable]="row.transhipment.total > 0"
+                (click)="row.transhipment.total > 0 && openShipmentsDrawer(row, 'TRANSHIPMENT', null, 'Transhipment Stock')">
+                {{ row.transhipment.total }}
+              </td>
+            </ng-container>
 
             <!-- Delivery Stock -->
-            <td>
-              <span
-                class="age-box blue"
-                [class.is-zero]="row.delivery.h0To24 === 0"
-                [class.is-clickable]="row.delivery.h0To24 > 0"
-                (click)="row.delivery.h0To24 > 0 && openShipmentsDrawer(row, 'DELIVERY', 1, 'Delivery Stock 0-24 Hours')">
-                {{ row.delivery.h0To24 }}
-              </span>
-            </td>
-            <td>
-              <span
-                class="age-box blue"
-                [class.is-zero]="row.delivery.h24To48 === 0"
-                [class.is-clickable]="row.delivery.h24To48 > 0"
-                (click)="row.delivery.h24To48 > 0 && openShipmentsDrawer(row, 'DELIVERY', 2, 'Delivery Stock 24-48 Hours')">
-                {{ row.delivery.h24To48 }}
-              </span>
-            </td>
-            <td>
-              <span
-                class="age-box blue"
-                [class.is-zero]="row.delivery.h48Plus === 0"
-                [class.is-clickable]="row.delivery.h48Plus > 0"
-                (click)="row.delivery.h48Plus > 0 && openShipmentsDrawer(row, 'DELIVERY', 3, 'Delivery Stock >48 Hours')">
-                {{ row.delivery.h48Plus }}
-              </span>
-            </td>
-            <td
-              class="col-stage-total col-border-right"
-              [class.is-clickable]="row.delivery.total > 0"
-              (click)="row.delivery.total > 0 && openShipmentsDrawer(row, 'DELIVERY', null, 'Delivery Stock')">
-              {{ row.delivery.total }}
-            </td>
+            <ng-container *ngIf="isGroupVisible('delivery')">
+              <td>
+                <span
+                  class="age-box blue"
+                  [class.is-zero]="row.delivery.h0To24 === 0"
+                  [class.is-clickable]="row.delivery.h0To24 > 0"
+                  (click)="row.delivery.h0To24 > 0 && openShipmentsDrawer(row, 'DELIVERY', 1, 'Delivery Stock 0-24 Hours')">
+                  {{ row.delivery.h0To24 }}
+                </span>
+              </td>
+              <td>
+                <span
+                  class="age-box blue"
+                  [class.is-zero]="row.delivery.h24To48 === 0"
+                  [class.is-clickable]="row.delivery.h24To48 > 0"
+                  (click)="row.delivery.h24To48 > 0 && openShipmentsDrawer(row, 'DELIVERY', 2, 'Delivery Stock 24-48 Hours')">
+                  {{ row.delivery.h24To48 }}
+                </span>
+              </td>
+              <td>
+                <span
+                  class="age-box blue"
+                  [class.is-zero]="row.delivery.h48Plus === 0"
+                  [class.is-clickable]="row.delivery.h48Plus > 0"
+                  (click)="row.delivery.h48Plus > 0 && openShipmentsDrawer(row, 'DELIVERY', 3, 'Delivery Stock >48 Hours')">
+                  {{ row.delivery.h48Plus }}
+                </span>
+              </td>
+              <td
+                class="col-stage-total col-border-right"
+                [class.is-clickable]="row.delivery.total > 0"
+                (click)="row.delivery.total > 0 && openShipmentsDrawer(row, 'DELIVERY', null, 'Delivery Stock')">
+                {{ row.delivery.total }}
+              </td>
+            </ng-container>
 
             <!-- Failed Deliveries (3 mini amber boxes) -->
-            <td class="col-border-right">
+            <td *ngIf="isGroupVisible('failed')" class="col-border-right">
               <div class="triple-box">
                 <span
                   class="age-box amber"
@@ -328,7 +398,7 @@
             </td>
 
             <!-- Critical Failed (3 mini red boxes) -->
-            <td class="col-border-right">
+            <td *ngIf="isGroupVisible('critical')" class="col-border-right">
               <div class="triple-box">
                 <span
                   class="age-box red"
@@ -342,7 +412,7 @@
             </td>
 
             <!-- Unrealised Demurrage -->
-            <td class="col-demurrage" [class.is-empty]="row.unrealisedDemurrage === 0">
+            <td *ngIf="isGroupVisible('demurrage')" class="col-demurrage" [class.is-empty]="row.unrealisedDemurrage === 0">
               {{ formatInr(row.unrealisedDemurrage) }}
             </td>
           </tr>
@@ -352,12 +422,77 @@
         <tfoot *ngIf="!isTableLoading && customerRows.length > 0">
           <tr>
             <td class="col-customer">Total</td>
-            <td colspan="4" class="col-border-right">{{ totals.booking }}</td>
-            <td colspan="4" class="col-border-right">{{ totals.transhipment }}</td>
-            <td colspan="4" class="col-border-right">{{ totals.delivery }}</td>
-            <td class="col-border-right">{{ totals.failed }}</td>
-            <td class="col-border-right">{{ totals.critical }}</td>
-            <td class="col-demurrage-total">{{ formatCardInr(totals.demurrage) }}</td>
+            <ng-container *ngIf="isGroupVisible('booking')">
+              <td><span class="foot-sub-val">{{ totals.booking0 }}</span></td>
+              <td><span class="foot-sub-val">{{ totals.booking24 }}</span></td>
+              <td><span class="foot-sub-val">{{ totals.booking48 }}</span></td>
+              <td class="col-border-right">
+                <button
+                  *ngIf="totals.booking > 0; else zeroBookingTotal"
+                  type="button"
+                  class="sd-total-link"
+                  (click)="openShipmentsDrawer(null, 'BOOKING', null, 'Booking Stock (All Customers)')">
+                  <span>{{ totals.booking }}</span>
+                  <i class="ri-arrow-right-up-line"></i>
+                </button>
+                <ng-template #zeroBookingTotal>{{ totals.booking }}</ng-template>
+              </td>
+            </ng-container>
+            <ng-container *ngIf="isGroupVisible('transhipment')">
+              <td><span class="foot-sub-val">{{ totals.trn0 }}</span></td>
+              <td><span class="foot-sub-val">{{ totals.trn24 }}</span></td>
+              <td><span class="foot-sub-val">{{ totals.trn48 }}</span></td>
+              <td class="col-border-right">
+                <button
+                  *ngIf="totals.transhipment > 0; else zeroTrnTotal"
+                  type="button"
+                  class="sd-total-link"
+                  (click)="openShipmentsDrawer(null, 'TRANSHIPMENT', null, 'Transhipment Stock (All Customers)')">
+                  <span>{{ totals.transhipment }}</span>
+                  <i class="ri-arrow-right-up-line"></i>
+                </button>
+                <ng-template #zeroTrnTotal>{{ totals.transhipment }}</ng-template>
+              </td>
+            </ng-container>
+            <ng-container *ngIf="isGroupVisible('delivery')">
+              <td><span class="foot-sub-val">{{ totals.dly0 }}</span></td>
+              <td><span class="foot-sub-val">{{ totals.dly24 }}</span></td>
+              <td><span class="foot-sub-val">{{ totals.dly48 }}</span></td>
+              <td class="col-border-right">
+                <button
+                  *ngIf="totals.delivery > 0; else zeroDlyTotal"
+                  type="button"
+                  class="sd-total-link"
+                  (click)="openShipmentsDrawer(null, 'DELIVERY', null, 'Delivery Stock (All Customers)')">
+                  <span>{{ totals.delivery }}</span>
+                  <i class="ri-arrow-right-up-line"></i>
+                </button>
+                <ng-template #zeroDlyTotal>{{ totals.delivery }}</ng-template>
+              </td>
+            </ng-container>
+            <td *ngIf="isGroupVisible('failed')" class="col-border-right">
+              <button
+                *ngIf="totals.failed > 0; else zeroFailTotal"
+                type="button"
+                class="sd-total-link"
+                (click)="openShipmentsDrawer(null, 'FAILED', null, 'Failed Deliveries (All Customers)')">
+                <span>{{ totals.failed }}</span>
+                <i class="ri-arrow-right-up-line"></i>
+              </button>
+              <ng-template #zeroFailTotal>{{ totals.failed }}</ng-template>
+            </td>
+            <td *ngIf="isGroupVisible('critical')" class="col-border-right">
+              <button
+                *ngIf="totals.critical > 0; else zeroCritTotal"
+                type="button"
+                class="sd-total-link"
+                (click)="openShipmentsDrawer(null, 'CRITICAL', null, 'Critical Failed (All Customers)')">
+                <span>{{ totals.critical }}</span>
+                <i class="ri-arrow-right-up-line"></i>
+              </button>
+              <ng-template #zeroCritTotal>{{ totals.critical }}</ng-template>
+            </td>
+            <td *ngIf="isGroupVisible('demurrage')" class="col-demurrage-total">{{ formatCardInr(totals.demurrage) }}</td>
           </tr>
         </tfoot>
       </table>
@@ -432,18 +567,20 @@
       <thead>
         <tr>
           <th class="sticky-left">WAYBILL &amp; DATE</th>
+          <th *ngIf="isAllCustomersDrawer">CUSTOMER</th>
           <th>ROUTE (ORIGIN → DEST)</th>
           <th>CURRENT LOCATION</th>
           <th>LOAD (WT / PKGS)</th>
           <th>AGE IN STAGE</th>
           <th>EDD DATE</th>
           <th>TIME TO EDD</th>
+          <th>ADD</th>
           <th class="sticky-right">ACTIONS</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngIf="isShipmentsLoading">
-          <td colspan="9" class="sd-drawer-state">
+          <td [attr.colspan]="isAllCustomersDrawer ? 10 : 9" class="sd-drawer-state">
             <div class="spinner-border spinner-border-sm text-primary" role="status">
               <span class="visually-hidden">Loading...</span>
             </div>
@@ -452,7 +589,7 @@
         </tr>
 
         <tr *ngIf="!isShipmentsLoading && filteredShipments.length === 0">
-          <td colspan="9" class="sd-drawer-state">
+          <td [attr.colspan]="isAllCustomersDrawer ? 10 : 9" class="sd-drawer-state">
             <i class="ri-inbox-2-line empty-ic"></i>
             <div class="state-msg">No shipments found</div>
           </td>
@@ -466,6 +603,9 @@
                 <i class="ri-calendar-line"></i>
                 {{ (item.BookingDate | date: 'dd/MM/yyyy') || '--' }}
               </div>
+            </td>
+            <td *ngIf="isAllCustomersDrawer" class="cell-bold">
+              {{ item.CustomerCode ? item.CustomerCode + ' : ' : '' }}{{ item.CustomerName || '--' }}
             </td>
             <td>
               <div class="route-cell">
@@ -501,6 +641,9 @@
                 <i [class]="formatTimeToEdd(item.EDD).isOverdue ? 'ri-error-warning-fill' : 'ri-checkbox-circle-fill'"></i>
                 {{ formatTimeToEdd(item.EDD).text }}
               </span>
+            </td>
+            <td>
+              <div class="cell-bold">{{ (item.ADD || item.DeliveryDate || item.ActualDeliveryDate) ? ((item.ADD || item.DeliveryDate || item.ActualDeliveryDate) | date: 'dd/MM/yyyy') : '--' }}</div>
             </td>
             <td class="sticky-right">
               <button type="button" class="btn-raise-alert" (click)="openRaiseAlertModal(item)">
