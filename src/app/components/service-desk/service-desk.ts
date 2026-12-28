@@ -63,7 +63,9 @@ export class ServiceDesk implements OnInit, OnDestroy {
     }
   }
 
-  public selectedGroup: ServiceDeskGroupKey | null = null;
+  public selectedGroup: ServiceDeskGroupKey | null = 'booking';
+  public customerSearchText: string = '';
+  public showOnlyNonZero: boolean = false;
   public serviceCount: any = {};
   public isCardsLoading: boolean = true;
   public isTableLoading: boolean = true;
@@ -74,6 +76,7 @@ export class ServiceDesk implements OnInit, OnDestroy {
   // Shipments slide-over drawer state
   public isDrawerOpen: boolean = false;
   public isShipmentsLoading: boolean = false;
+  public isAllCustomersDrawer: boolean = false;
   public drawerCustomerName: string = '';
   public drawerSubtitle: string = '';
   public shipmentSearchText: string = '';
@@ -85,14 +88,39 @@ export class ServiceDesk implements OnInit, OnDestroy {
     return this.customerRows.reduce(
       (acc, row) => {
         acc.booking += row.booking.total;
+        acc.booking0 += row.booking.h0To24;
+        acc.booking24 += row.booking.h24To48;
+        acc.booking48 += row.booking.h48Plus;
         acc.transhipment += row.transhipment.total;
+        acc.trn0 += row.transhipment.h0To24;
+        acc.trn24 += row.transhipment.h24To48;
+        acc.trn48 += row.transhipment.h48Plus;
         acc.delivery += row.delivery.total;
+        acc.dly0 += row.delivery.h0To24;
+        acc.dly24 += row.delivery.h24To48;
+        acc.dly48 += row.delivery.h48Plus;
         acc.failed += row.failedTotal;
         acc.critical += row.criticalTotal;
         acc.demurrage += row.unrealisedDemurrage;
         return acc;
       },
-      { booking: 0, transhipment: 0, delivery: 0, failed: 0, critical: 0, demurrage: 0 }
+      {
+        booking: 0,
+        booking0: 0,
+        booking24: 0,
+        booking48: 0,
+        transhipment: 0,
+        trn0: 0,
+        trn24: 0,
+        trn48: 0,
+        delivery: 0,
+        dly0: 0,
+        dly24: 0,
+        dly48: 0,
+        failed: 0,
+        critical: 0,
+        demurrage: 0,
+      }
     );
   }
 
@@ -164,7 +192,7 @@ export class ServiceDesk implements OnInit, OnDestroy {
         if (response && response.Table1 && response.Table1.length > 0) {
           this.customerRows = response.Table1.map((item: any) => ({
             customerCode: item.CustomerCode || '',
-            customerName: item.CustomerName || '--',
+            customerName: (item.CustomerName || '--').replace(/(&amp;|amp;)+/gi, '&').replace(/&+/g, '&'),
             booking: {
               h0To24: item.Bkg_0_24H ?? 0,
               h24To48: item.Bkg_24_48H ?? 0,
@@ -209,12 +237,78 @@ export class ServiceDesk implements OnInit, OnDestroy {
     });
   }
 
+  public get hasSubHeaderRow(): boolean {
+    return (
+      !this.selectedGroup ||
+      this.selectedGroup === 'booking' ||
+      this.selectedGroup === 'transhipment' ||
+      this.selectedGroup === 'delivery'
+    );
+  }
+
+  public get visibleTableColSpan(): number {
+    if (!this.selectedGroup) return 16;
+    if (this.selectedGroup === 'booking' || this.selectedGroup === 'transhipment' || this.selectedGroup === 'delivery') {
+      return 5;
+    }
+    return 2;
+  }
+
+  public get selectedGroupMeta(): { label: string; tagClass: string } {
+    const map: Record<ServiceDeskGroupKey, { label: string; tagClass: string }> = {
+      booking: { label: 'Booking Stock', tagClass: 'tag-blue' },
+      transhipment: { label: 'Transhipment Stock', tagClass: 'tag-teal' },
+      delivery: { label: 'Delivery Stock', tagClass: 'tag-amber' },
+      failed: { label: 'Failed Deliveries', tagClass: 'tag-orange' },
+      critical: { label: 'Critical Failed', tagClass: 'tag-red' },
+      demurrage: { label: 'Unrealised Demurrage', tagClass: 'tag-peach' },
+    };
+    return this.selectedGroup ? map[this.selectedGroup] : { label: 'All Stage Breakdown', tagClass: 'tag-slate' };
+  }
+
+  public isRowActive(row: ServiceDeskCustomerRow): boolean {
+    if (!this.selectedGroup) {
+      return (
+        row.booking.total > 0 ||
+        row.transhipment.total > 0 ||
+        row.delivery.total > 0 ||
+        row.failedTotal > 0 ||
+        row.criticalTotal > 0
+      );
+    }
+    if (this.selectedGroup === 'booking') return row.booking.total > 0;
+    if (this.selectedGroup === 'transhipment') return row.transhipment.total > 0;
+    if (this.selectedGroup === 'delivery') return row.delivery.total > 0;
+    if (this.selectedGroup === 'failed') return row.failedTotal > 0;
+    if (this.selectedGroup === 'critical') return row.criticalTotal > 0;
+    return row.unrealisedDemurrage > 0;
+  }
+
+  public get displayedCustomerRows(): ServiceDeskCustomerRow[] {
+    const q = this.customerSearchText.trim().toLowerCase();
+    return this.customerRows.filter((row) => {
+      if (this.showOnlyNonZero && this.selectedGroup && !this.isRowActive(row)) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        (row.customerCode || '').toLowerCase().includes(q) ||
+        (row.customerName || '').toLowerCase().includes(q)
+      );
+    });
+  }
+
+  public isGroupVisible(group: ServiceDeskGroupKey): boolean {
+    return !this.selectedGroup || this.selectedGroup === group;
+  }
+
   public get filteredShipments(): any[] {
     const q = this.shipmentSearchText.trim().toLowerCase();
     if (!q) return this.shipmentList;
     return this.shipmentList.filter(
       (s) =>
         (s.Waybill || '').toString().toLowerCase().includes(q) ||
+        (s.CustomerName || '').toString().toLowerCase().includes(q) ||
         (s.Origin || '').toString().toLowerCase().includes(q) ||
         (s.Destination || '').toString().toLowerCase().includes(q) ||
         (s.CurrentLocation || '').toString().toLowerCase().includes(q) ||
@@ -232,27 +326,40 @@ export class ServiceDesk implements OnInit, OnDestroy {
     return labels[index] || 'Critical Failed';
   }
 
-  public openShipmentsDrawer(row: ServiceDeskCustomerRow, section: string, bucket: number | null, subtitle: string): void {
+  public openShipmentsDrawer(
+    row: ServiceDeskCustomerRow | null,
+    section: string,
+    bucket: number | null,
+    subtitle: string
+  ): void {
     if (this.shipmentsSubscription) {
       this.shipmentsSubscription.unsubscribe();
     }
 
-    this.drawerCustomerName = row.customerName;
+    this.isAllCustomersDrawer = !row;
+    this.drawerCustomerName = row ? row.customerName : 'All Customers';
     this.drawerSubtitle = subtitle;
     this.shipmentSearchText = '';
     this.shipmentList = [];
     this.isDrawerOpen = true;
     this.isShipmentsLoading = true;
 
-    const payload: any = {
-      FilterJson: {
-        ReportId: '403',
-        UserId: this.commonService.globalFilters.UserID.toString(),
-        QueryType: 'SHIPMENTS',
-        CustomerCode: row.customerCode || '',
-        Section: section,
-        Bucket: bucket ?? '',
-      },
+    const filterJson: any = {
+      ReportId: '403',
+      UserId: this.commonService.globalFilters.UserID.toString(),
+      QueryType: 'Shipments',
+      Section: section,
+    };
+
+    if (row?.customerCode) {
+      filterJson.CustomerCode = row.customerCode;
+    }
+    if (bucket !== null && bucket !== undefined) {
+      filterJson.Bucket = bucket;
+    }
+
+    const payload = {
+      FilterJson: filterJson,
     };
 
     this.shipmentsSubscription = this.expenseGeneralService.getDynamicData(payload).subscribe({

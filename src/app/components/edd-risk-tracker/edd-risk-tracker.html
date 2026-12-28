@@ -230,7 +230,7 @@
                 class="count-box"
                 [class.is-zero]="row.next72Plus === 0"
                 [class.is-clickable]="row.next72Plus > 0"
-                (click)="row.next72Plus > 0 && openShipmentsDrawer(row, 'EDD in Next 72+ Hours')">
+                (click)="row.next72Plus > 0 && openShipmentsDrawer(row, 'EDD in Next 72+ Hours', 1)">
                 {{ row.next72Plus }}
               </span>
             </td>
@@ -239,7 +239,7 @@
                 class="count-box"
                 [class.is-zero]="row.next48To72 === 0"
                 [class.is-clickable]="row.next48To72 > 0"
-                (click)="row.next48To72 > 0 && openShipmentsDrawer(row, 'EDD in Next 48 to 72 Hours')">
+                (click)="row.next48To72 > 0 && openShipmentsDrawer(row, 'EDD in Next 48 to 72 Hours', 2)">
                 {{ row.next48To72 }}
               </span>
             </td>
@@ -248,7 +248,7 @@
                 class="count-box"
                 [class.is-zero]="row.next24To48 === 0"
                 [class.is-clickable]="row.next24To48 > 0"
-                (click)="row.next24To48 > 0 && openShipmentsDrawer(row, 'EDD in Next 24 to 48 Hours')">
+                (click)="row.next24To48 > 0 && openShipmentsDrawer(row, 'EDD in Next 24 to 48 Hours', 3)">
                 {{ row.next24To48 }}
               </span>
             </td>
@@ -257,7 +257,7 @@
                 class="count-box"
                 [class.is-zero]="row.next0To24 === 0"
                 [class.is-clickable]="row.next0To24 > 0"
-                (click)="row.next0To24 > 0 && openShipmentsDrawer(row, 'EDD in Next 0 to 24 Hours')">
+                (click)="row.next0To24 > 0 && openShipmentsDrawer(row, 'EDD in Next 0 to 24 Hours', 4)">
                 {{ row.next0To24 }}
               </span>
             </td>
@@ -266,7 +266,7 @@
                 class="count-box"
                 [class.is-zero]="row.breached0To24 === 0"
                 [class.is-clickable]="row.breached0To24 > 0"
-                (click)="row.breached0To24 > 0 && openShipmentsDrawer(row, 'EDD Breached Up to 24 Hours')">
+                (click)="row.breached0To24 > 0 && openShipmentsDrawer(row, 'EDD Breached Up to 24 Hours', 5)">
                 {{ row.breached0To24 }}
               </span>
             </td>
@@ -275,7 +275,7 @@
                 class="count-box"
                 [class.is-zero]="row.breached24To48 === 0"
                 [class.is-clickable]="row.breached24To48 > 0"
-                (click)="row.breached24To48 > 0 && openShipmentsDrawer(row, 'EDD Breached 24 to 48 Hours')">
+                (click)="row.breached24To48 > 0 && openShipmentsDrawer(row, 'EDD Breached 24 to 48 Hours', 6)">
                 {{ row.breached24To48 }}
               </span>
             </td>
@@ -284,14 +284,14 @@
                 class="count-box"
                 [class.is-zero]="row.breached48Plus === 0"
                 [class.is-clickable]="row.breached48Plus > 0"
-                (click)="row.breached48Plus > 0 && openShipmentsDrawer(row, 'EDD Breached Above 48 Hours')">
+                (click)="row.breached48Plus > 0 && openShipmentsDrawer(row, 'EDD Breached Above 48 Hours', 7)">
                 {{ row.breached48Plus }}
               </span>
             </td>
             <td
               class="col-total"
               [class.is-clickable]="row.totalUndelivered > 0"
-              (click)="row.totalUndelivered > 0 && openShipmentsDrawer(row, 'Total Undelivered Shipments')">
+              (click)="row.totalUndelivered > 0 && openShipmentsDrawer(row, 'Total Undelivered Shipments', null)">
               {{ row.totalUndelivered }}
             </td>
           </tr>
@@ -301,14 +301,86 @@
         <tfoot *ngIf="!isTableLoading && customerRiskRows.length > 0">
           <tr>
             <td class="col-customer">Total</td>
-            <td>{{ totals.next72Plus }}</td>
-            <td>{{ totals.next48To72 }}</td>
-            <td>{{ totals.next24To48 }}</td>
-            <td>{{ totals.next0To24 }}</td>
-            <td>{{ totals.breached0To24 }}</td>
-            <td>{{ totals.breached24To48 }}</td>
-            <td>{{ totals.breached48Plus }}</td>
-            <td class="col-total">{{ totals.totalUndelivered }}</td>
+            <td>
+              <button
+                *ngIf="totals.next72Plus > 0; else zeroB1"
+                type="button"
+                class="edd-total-link"
+                (click)="openShipmentsDrawer(null, 'EDD in Next 72+ Hours (All Customers)', 1)">
+                {{ totals.next72Plus }}
+              </button>
+              <ng-template #zeroB1>{{ totals.next72Plus }}</ng-template>
+            </td>
+            <td>
+              <button
+                *ngIf="totals.next48To72 > 0; else zeroB2"
+                type="button"
+                class="edd-total-link"
+                (click)="openShipmentsDrawer(null, 'EDD in Next 48 to 72 Hours (All Customers)', 2)">
+                {{ totals.next48To72 }}
+              </button>
+              <ng-template #zeroB2>{{ totals.next48To72 }}</ng-template>
+            </td>
+            <td>
+              <button
+                *ngIf="totals.next24To48 > 0; else zeroB3"
+                type="button"
+                class="edd-total-link"
+                (click)="openShipmentsDrawer(null, 'EDD in Next 24 to 48 Hours (All Customers)', 3)">
+                {{ totals.next24To48 }}
+              </button>
+              <ng-template #zeroB3>{{ totals.next24To48 }}</ng-template>
+            </td>
+            <td>
+              <button
+                *ngIf="totals.next0To24 > 0; else zeroB4"
+                type="button"
+                class="edd-total-link"
+                (click)="openShipmentsDrawer(null, 'EDD in Next 0 to 24 Hours (All Customers)', 4)">
+                {{ totals.next0To24 }}
+              </button>
+              <ng-template #zeroB4>{{ totals.next0To24 }}</ng-template>
+            </td>
+            <td>
+              <button
+                *ngIf="totals.breached0To24 > 0; else zeroB5"
+                type="button"
+                class="edd-total-link"
+                (click)="openShipmentsDrawer(null, 'EDD Breached Up to 24 Hours (All Customers)', 5)">
+                {{ totals.breached0To24 }}
+              </button>
+              <ng-template #zeroB5>{{ totals.breached0To24 }}</ng-template>
+            </td>
+            <td>
+              <button
+                *ngIf="totals.breached24To48 > 0; else zeroB6"
+                type="button"
+                class="edd-total-link"
+                (click)="openShipmentsDrawer(null, 'EDD Breached 24 to 48 Hours (All Customers)', 6)">
+                {{ totals.breached24To48 }}
+              </button>
+              <ng-template #zeroB6>{{ totals.breached24To48 }}</ng-template>
+            </td>
+            <td>
+              <button
+                *ngIf="totals.breached48Plus > 0; else zeroB7"
+                type="button"
+                class="edd-total-link"
+                (click)="openShipmentsDrawer(null, 'EDD Breached Above 48 Hours (All Customers)', 7)">
+                {{ totals.breached48Plus }}
+              </button>
+              <ng-template #zeroB7>{{ totals.breached48Plus }}</ng-template>
+            </td>
+            <td class="col-total">
+              <button
+                *ngIf="totals.totalUndelivered > 0; else zeroTotalAll"
+                type="button"
+                class="edd-total-link"
+                (click)="openShipmentsDrawer(null, 'Total Undelivered Shipments (All Customers)', null)">
+                {{ totals.totalUndelivered }}
+              </button>
+              <ng-template #zeroTotalAll>{{ totals.totalUndelivered }}</ng-template>
+            </td>
           </tr>
         </tfoot>
       </table>
@@ -383,6 +455,7 @@
       <thead>
         <tr>
           <th class="sticky-left">WAYBILL &amp; DATE</th>
+          <th *ngIf="isAllCustomersDrawer">CUSTOMER</th>
           <th>STOCK STAGE</th>
           <th>ROUTE (ORIGIN → DEST)</th>
           <th>CURRENT LOCATION</th>
@@ -390,12 +463,13 @@
           <th>AGE IN STAGE</th>
           <th>EDD DATE &amp; STATUS</th>
           <th>TIME TO EDD</th>
+          <th>ADD</th>
           <th class="sticky-right">ACTIONS</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngIf="isShipmentsLoading">
-          <td colspan="9" class="edd-drawer-state">
+          <td [attr.colspan]="isAllCustomersDrawer ? 11 : 10" class="edd-drawer-state">
             <div class="spinner-border spinner-border-sm text-primary" role="status">
               <span class="visually-hidden">Loading...</span>
             </div>
@@ -404,7 +478,7 @@
         </tr>
 
         <tr *ngIf="!isShipmentsLoading && filteredShipments.length === 0">
-          <td colspan="9" class="edd-drawer-state">
+          <td [attr.colspan]="isAllCustomersDrawer ? 11 : 10" class="edd-drawer-state">
             <i class="ri-inbox-2-line empty-ic"></i>
             <div class="state-msg">No shipments found</div>
           </td>
@@ -418,6 +492,9 @@
                 <i class="ri-calendar-line"></i>
                 {{ (item.BookingDate | date: 'dd/MM/yyyy') || '--' }}
               </div>
+            </td>
+            <td *ngIf="isAllCustomersDrawer" class="cell-bold">
+              {{ item.CustomerCode ? item.CustomerCode + ' : ' : '' }}{{ item.CustomerName || '--' }}
             </td>
             <td>
               <span class="stage-badge" [ngClass]="getStockBadgeClass(item.StockType)">
@@ -459,6 +536,9 @@
                 <i [class]="formatTimeToEdd(item.EDD).isOverdue ? 'ri-error-warning-fill' : 'ri-checkbox-circle-fill'"></i>
                 {{ formatTimeToEdd(item.EDD).text }}
               </span>
+            </td>
+            <td>
+              <div class="cell-bold">{{ (item.ADD | date: 'dd/MM/yyyy')|| '--' }}</div>
             </td>
             <td class="sticky-right">
               <button type="button" class="btn-raise-alert" (click)="openRaiseAlertModal(item)">
