@@ -100,11 +100,14 @@ export class Login implements OnInit, OnDestroy {
           if (response.data.isValid) {
             this.identityService.setToken(token);
             this.commonService.updateUserId(); // Update user ID after token validation
-            const loginUser = JSON.parse(localStorage.getItem('loginUser') || '{}');
-            const designation =
-              this.identityService.getdesignationName() || loginUser?.designation || '';
-            const isCustomerSupport =
-              designation.toString().trim().toUpperCase() === 'CUSTOMER SUPPORT';
+            const existingUser = JSON.parse(localStorage.getItem('loginUser') || '{}');
+            const mergedUser = { ...existingUser, ...response.data };
+            localStorage.setItem('loginUser', JSON.stringify(mergedUser));
+            const roleId = (mergedUser?.roleId ?? mergedUser?.RoleId ?? '')
+              .toString()
+              .trim()
+              .toUpperCase();
+            const isCustomerSupport = roleId === '20' || roleId === 'N93';
             this.router.navigateByUrl(isCustomerSupport ? '/csd-dashboard' : '/dashboard');
           } else {
             this.router.navigateByUrl('/login');
@@ -153,10 +156,19 @@ export class Login implements OnInit, OnDestroy {
           this.commonService.updateUserId(); // Update user ID after login
           this.toasterService.success('Login Successfully.');
           this.commonService.getMenu().subscribe((res) => {
-            localStorage.setItem('ISSFMMASTER', JSON.stringify(res.data[0]));
-             const isCustomerSupport =
-              (response.data.designation || '').toString().trim().toUpperCase() ===
-              'CUSTOMER SUPPORT';
+            const menuData = res.data[0] || {};
+            localStorage.setItem('ISSFMMASTER', JSON.stringify(menuData));
+            const roleId = (
+              response.data?.roleId ??
+              response.data?.RoleId ??
+              menuData?.roleId ??
+              menuData?.RoleId ??
+              ''
+            )
+              .toString()
+              .trim()
+              .toUpperCase();
+            const isCustomerSupport = roleId === '20' || roleId === 'N93';
             this.router.navigateByUrl(isCustomerSupport ? '/csd-dashboard' : '/dashboard');
             this.identityService.setUserType()
           });

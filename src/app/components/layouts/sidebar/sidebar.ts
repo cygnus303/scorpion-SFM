@@ -30,9 +30,16 @@ export class Sidebar {
   ngOnInit(): void {
     this.isSFMMasters = JSON.parse(localStorage.getItem('ISSFMMASTER') || '{}');
     const loginUser = JSON.parse(localStorage.getItem('loginUser') || '{}');
-    const designation =
-      this.identityService.getdesignationName() || loginUser?.designation || '';
-    this.isCustomerSupport =
-      designation.toString().trim().toUpperCase() === 'CUSTOMER SUPPORT';
+    const roleId = (
+      loginUser?.roleId ??
+      loginUser?.RoleId ??
+      this.isSFMMasters?.roleId ??
+      this.isSFMMasters?.RoleId ??
+      ''
+    )
+      .toString()
+      .trim()
+      .toUpperCase();
+    this.isCustomerSupport = roleId === '20' || roleId === 'N93';
   }
 }
