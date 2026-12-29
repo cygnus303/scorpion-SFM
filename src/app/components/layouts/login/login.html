@@ -19,51 +19,54 @@
 
   <!-- Right Side: Login Form -->
   <div class="split-right">
+    <div class="right-bg-image" [style.background-image]="'url(assets/images/bg-img.png)'"></div>
+    <div class="right-bg-wash"></div>
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+
     <div class="login-card-wrapper">
       <div class="login-card">
+        <div class="card-accent-strip"></div>
 
         <!-- Brand & Logo -->
         <div class="brand-section">
-          <!-- We use s_logo.png as it seems more likely to be the Scorpion one -->
           <img src="assets/images/logo_login.jpg" alt="Scorpion Express" class="brand-logo" />
         </div>
 
         <!-- Welcome Message -->
         <div class="welcome-section">
           <h2>Welcome Back</h2>
-          <h4 class="sub-welcome">LOGISTICS EXCELLENCE</h4>
+          <p class="sub-welcome">Sign in to continue to your ScorpForce dashboard</p>
         </div>
 
         <!-- Login Form -->
         <form [formGroup]="loginForm" class="form" (ngSubmit)="login()">
           <div class="form-group">
-            <input type="text" formControlName="username" class="form-control" placeholder="Email or Employee Code"
-              [class.error]="loginForm.get('username')?.invalid && loginForm.get('username')?.touched" />
+            <label class="field-label" for="login-username">Email or Employee Code</label>
+            <div class="input-wrap" [class.has-error]="loginForm.get('username')?.invalid && loginForm.get('username')?.touched">
+              <i class="ri-user-3-line input-icon"></i>
+              <input id="login-username" type="text" formControlName="username" class="form-control"
+                placeholder="Enter your email or user code" autocomplete="username" />
+            </div>
             <div class="error-text" *ngIf="loginForm.get('username')?.invalid && loginForm.get('username')?.touched">
+              <i class="ri-error-warning-line"></i>
               <span *ngIf="loginForm.get('username')?.errors?.['required']">Username is required</span>
             </div>
           </div>
 
-          <div class="form-group password-group">
-            <input [type]="showPassword ? 'text' : 'password'" formControlName="password" class="form-control"
-              placeholder="Password"
-              [class.error]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" />
-
-            <button type="button" class="password-toggle" (click)="togglePassword()">
-              <svg *ngIf="!showPassword" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-              <svg *ngIf="showPassword" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path
-                  d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
-                </path>
-                <line x1="1" y1="1" x2="23" y2="23"></line>
-              </svg>
-            </button>
+          <div class="form-group">
+            <label class="field-label" for="login-password">Password</label>
+            <div class="input-wrap has-toggle" [class.has-error]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+              <i class="ri-lock-2-line input-icon"></i>
+              <input id="login-password" [type]="showPassword ? 'text' : 'password'" formControlName="password"
+                class="form-control" placeholder="Enter your password" autocomplete="current-password" />
+              <button type="button" class="password-toggle" (click)="togglePassword()"
+                [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+                <i [class]="showPassword ? 'ri-eye-off-line' : 'ri-eye-line'"></i>
+              </button>
+            </div>
             <div class="error-text" *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+              <i class="ri-error-warning-line"></i>
               <span *ngIf="loginForm.get('password')?.errors?.['required']">Password is required</span>
             </div>
           </div>
@@ -72,25 +75,30 @@
             <label class="remember-me">
               <input type="checkbox" />
               <span class="checkmark"></span>
-              Remember me
+              Keep me signed in
             </label>
+            <span class="security-note">
+              <i class="ri-shield-keyhole-line"></i> Secured Access
+            </span>
           </div>
 
           <button type="submit" class="btn-confirm" [disabled]="loading">
             <ng-container *ngIf="!loading; else loadingTemplate">
-              CONFIRM & LOG IN
+              <span>Sign In to Workspace</span>
+              <i class="ri-arrow-right-line btn-arrow"></i>
             </ng-container>
             <ng-template #loadingTemplate>
               <span class="spinner" role="status" aria-hidden="true"></span>
-              Logging in...
+              <span>Authenticating...</span>
             </ng-template>
           </button>
         </form>
 
         <div class="terms-text">
-          By logging in, you agree to our <a>Conditions & Privacy</a>
+          <span>Scorpion Express Pvt Ltd</span>
+          <span class="dot-sep">·</span>
+          <a>Conditions &amp; Privacy</a>
         </div>
-
       </div>
     </div>
   </div>
