@@ -537,6 +537,24 @@
   .col-person-met {
     max-width: 210px;
   }
+
+  &.csd-sales-table {
+    table-layout: fixed;
+
+    .col-customer-th,
+    .col-customer {
+      width: 38%;
+      max-width: 380px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    th:not(.col-customer-th),
+    td:not(.col-customer) {
+      width: 15.5%;
+    }
+  }
 }
 
 .sla-pill {

@@ -566,12 +566,12 @@
           <thead>
             <tr>
               <th>CUSTOMER NAME</th>
-              <th>TOTAL BOOKED</th>
-              <th>ON TIME DELIVERY</th>
-              <th>LATE DEL</th>
-              <th>PENDING FOR DELIVERY</th>
-              <th>PORTFOLIO STATUS</th>
-              <th>ACCOUNT VIEW</th>
+              <th class="text-center">TOTAL BOOKED</th>
+              <th class="text-center">ON TIME DELIVERY</th>
+              <th class="text-center">LATE DEL</th>
+              <th class="text-center">PENDING FOR DELIVERY</th>
+              <th class="text-center">PORTFOLIO STATUS</th>
+              <th class="text-center">ACCOUNT VIEW</th>
             </tr>
           </thead>
           <tbody>
@@ -580,44 +580,45 @@
             </tr>
             <tr *ngFor="let row of managedCustomersList">
               <td class="col-customer">{{ row.CustomerName || '-' }}</td>
-              <td>{{ row.TotalBooked ?? 0 }}</td>
-              <td>{{ row.OnTimeDel ?? 0 }}</td>
-              <td>{{ row.LateDel ?? 0 }}</td>
-              <td>{{ row.PendingForDel ?? 0 }}</td>
-              <td>
+              <td class="text-center">{{ row.TotalBooked ?? 0 }}</td>
+              <td class="text-center">{{ row.OnTimeDel ?? 0 }}</td>
+              <td class="text-center">{{ row.LateDel ?? 0 }}</td>
+              <td class="text-center">{{ row.PendingForDel ?? 0 }}</td>
+              <td class="text-center">
                 <span class="sla-pill" [class.sla-pill-achieved]="isActiveStatus(row.PortfolioStatus)"
                   [class.sla-pill-na]="isNonActiveStatus(row.PortfolioStatus)">
                   {{ isActiveStatus(row.PortfolioStatus) ? 'Active' : (isNonActiveStatus(row.PortfolioStatus) ? 'Non-active' : (row.PortfolioStatus || '-')) }}
                 </span>
               </td>
-              <td>{{ row.AccountView || '-' }}</td>
+              <td class="text-center">{{ row.AccountView || '-' }}</td>
             </tr>
           </tbody>
         </table>
 
         <!-- 6. Sales Table -->
-        <table class="csd-sla-table" *ngIf="cardKey === 'SALES'">
+        <table class="csd-sla-table csd-sales-table" *ngIf="cardKey === 'SALES'">
           <thead>
             <tr>
-              <th>CUSTOMER CODE</th>
-              <th>CUSTOMER NAME</th>
-              <th>TARGET SALES</th>
-              <th>TOTAL SALES</th>
-              <th>ACHIEVEMENT</th>
-              <th>STATUS</th>
+              <th class="col-customer-th">CUSTOMER NAME</th>
+              <th class="text-center">TARGET SALES</th>
+              <th class="text-center">TOTAL SALES</th>
+              <th class="text-center">ACHIEVEMENT</th>
+              <th class="text-center">STATUS</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngIf="managedCustomersList.length === 0">
-              <td colspan="6" class="text-center py-4 text-muted">No records found</td>
+              <td colspan="5" class="text-center py-4 text-muted">No records found</td>
             </tr>
             <tr *ngFor="let row of managedCustomersList">
-              <td>{{ row.CustomerCode || row.CUSTOMERCODE || '-' }}</td>
-              <td class="col-customer">{{ row.CustomerName || row.CUSTOMERNAME || '-' }}</td>
-              <td>{{ formatRs(row.TargetSales ?? row.TARGETSALES) }}</td>
-              <td>{{ formatRs(row.TotalSales ?? row.TOTALSALES) }}</td>
-              <td>{{ row.Achievement ?? row.ACHIEVEMENT ?? '-' }}</td>
-              <td>
+              <td class="col-customer"
+                [title]="((row.CustomerCode || row.CUSTOMERCODE) ? (row.CustomerCode || row.CUSTOMERCODE) + ' : ' : '') + (row.CustomerName || row.CUSTOMERNAME || '-')">
+                {{ (row.CustomerCode || row.CUSTOMERCODE) ? (row.CustomerCode || row.CUSTOMERCODE) + ' : ' : '' }}{{ row.CustomerName || row.CUSTOMERNAME || '-' }}
+              </td>
+              <td class="text-center">{{ formatRs(row.TargetSales ?? row.TARGETSALES) }}</td>
+              <td class="text-center">{{ formatRs(row.TotalSales ?? row.TOTALSALES) }}</td>
+              <td class="text-center">{{ (row.Achievement ?? row.ACHIEVEMENT ?? 0) + '%' }}</td>
+              <td class="text-center">
                 <span class="sla-pill" [class.sla-pill-achieved]="isActiveStatus(row.Status ?? row.STATUS)"
                   [class.sla-pill-na]="isNonActiveStatus(row.Status ?? row.STATUS)">
                   {{ isActiveStatus(row.Status ?? row.STATUS) ? 'Active' : (isNonActiveStatus(row.Status ?? row.STATUS) ? 'Non-active' : (row.Status || row.STATUS || '-')) }}

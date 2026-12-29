@@ -124,7 +124,7 @@ export class CsdDashboard implements OnInit, OnDestroy {
   }
 
   formatRs(val: any): string {
-    if (val === null || val === undefined || val === '' || isNaN(Number(val))) return '-';
+    if (val === null || val === undefined || val === '' || isNaN(Number(val))) return '₹0';
     return '₹' + Number(val).toLocaleString('en-IN');
   }
 

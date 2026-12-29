@@ -98,7 +98,7 @@
     </div>
     </ng-container>
 
-    <ng-container *ngIf="hasCustomerServiceDeskRights">
+    <ng-container *ngIf="isCustomerSupport">
       <div class="sb-sec">Customer Service Desk</div>
       <div class="nav-item" [routerLink]="['/csd-dashboard']" routerLinkActive="active"
         (click)="onMenuClick('csd-dashboard')" data-title="My Dashboard">
