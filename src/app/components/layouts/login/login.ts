@@ -107,7 +107,18 @@ export class Login implements OnInit, OnDestroy {
               .toString()
               .trim()
               .toUpperCase();
-            const isCustomerSupport = roleId === '20' || roleId === 'N93';
+            const userId = (
+              mergedUser?.userId ??
+              mergedUser?.UserId ??
+              this.identityService.getLoggedUserId() ??
+              ''
+            )
+              .toString()
+              .trim()
+              .toUpperCase();
+            const allowedUserIds = ['2807', '4151', 'CYGUSTEAM', 'CYGNUSTEAM', '3673'];
+            const isCustomerSupport =
+              roleId === '20' || roleId === 'N93' || allowedUserIds.includes(userId);
             this.router.navigateByUrl(isCustomerSupport ? '/csd-dashboard' : '/dashboard');
           } else {
             this.router.navigateByUrl('/login');
@@ -168,7 +179,18 @@ export class Login implements OnInit, OnDestroy {
               .toString()
               .trim()
               .toUpperCase();
-            const isCustomerSupport = roleId === '20' || roleId === 'N93';
+            const userId = (
+              response.data?.userId ??
+              response.data?.UserId ??
+              this.identityService.getLoggedUserId() ??
+              ''
+            )
+              .toString()
+              .trim()
+              .toUpperCase();
+            const allowedUserIds = ['2807', '4151', 'CYGUSTEAM', 'CYGNUSTEAM', '3673'];
+            const isCustomerSupport =
+              roleId === '20' || roleId === 'N93' || allowedUserIds.includes(userId);
             this.router.navigateByUrl(isCustomerSupport ? '/csd-dashboard' : '/dashboard');
             this.identityService.setUserType()
           });

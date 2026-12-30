@@ -40,6 +40,18 @@ export class Sidebar {
       .toString()
       .trim()
       .toUpperCase();
-    this.isCustomerSupport = roleId === '20' || roleId === 'N93';
+    const userId = (
+      this.commonService.globalFilters?.UserID ||
+      this.identityService.getLoggedUserId() ||
+      loginUser?.userId ||
+      loginUser?.UserId ||
+      ''
+    )
+      .toString()
+      .trim()
+      .toUpperCase();
+    const allowedUserIds = ['2807', '4151', 'CYGUSTEAM', 'CYGNUSTEAM', '3673'];
+    this.isCustomerSupport =
+      roleId === '20' || roleId === 'N93' || allowedUserIds.includes(userId);
   }
 }
